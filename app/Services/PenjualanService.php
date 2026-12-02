@@ -90,7 +90,7 @@ class PenjualanService
         // Urutkan item berdasarkan barang_id secara konsisten untuk mencegah deadlock
         ksort($mergedItems);
 
-        return DB::transaction(function () use ($kiosId, $user, $mergedItems, $bayar, $token, $waktuTransaksi) {
+        return DB::transaction(function () use ($kiosId, $user, $mergedItems, $bayar, $token, $waktuTransaksi, $metodeBayar) {
             // Wajib punya shift berjalan. Kunci baris shift pengguna untuk mencegah balapan dengan tutup shift.
             $shift = ShiftKasir::withoutGlobalScopes()
                 ->where('kios_id', $kiosId)
