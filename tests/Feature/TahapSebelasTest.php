@@ -739,7 +739,7 @@ class TahapSebelasTest extends TestCase
         $res->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $res->assertHeader('X-Content-Type-Options', 'nosniff');
         $res->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $res->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        $res->assertHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
     }
 
     /**

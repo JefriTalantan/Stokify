@@ -43,19 +43,33 @@
                         try { await this.html5QrCodeInstance.stop(); } catch(e) {}
                     }
                     this.html5QrCodeInstance = new Html5Qrcode('create-camera-reader');
-                    await this.html5QrCodeInstance.start(
-                        { facingMode: 'environment' },
-                        { fps: 12, qrbox: { width: 250, height: 180 }, aspectRatio: 1.333333 },
-                        (decodedText) => {
-                            if (decodedText) {
-                                this.playBeep();
-                                this.kode = decodedText.trim();
-                                this.closeCameraScanner();
-                            }
+                    const config = { fps: 12, qrbox: { width: 250, height: 180 }, aspectRatio: 1.333333 };
+                    const onScan = (decodedText) => {
+                        if (decodedText) {
+                            this.playBeep();
+                            this.kode = decodedText.trim();
+                            this.closeCameraScanner();
                         }
-                    );
+                    };
+                    try {
+                        await this.html5QrCodeInstance.start({ facingMode: 'environment' }, config, onScan);
+                    } catch (firstErr) {
+                        const cameras = await Html5Qrcode.getCameras();
+                        if (cameras && cameras.length > 0) {
+                            await this.html5QrCodeInstance.start(cameras[0].id, config, onScan);
+                        } else {
+                            throw firstErr;
+                        }
+                    }
                 } catch(err) {
-                    alert('Tidak dapat mengakses kamera: ' + (err.message || 'Izin kamera ditolak.'));
+                    const errStr = typeof err === 'string' ? err : (err?.message || '');
+                    let pesan = 'Izin kamera ditolak. Klik ikon pengaturan di sebelah kiri alamat website, lalu ubah Camera menjadi Allow / Izinkan.';
+                    if (/NotFoundError|Requested device not found/i.test(errStr)) {
+                        pesan = 'Kamera tidak ditemukan pada perangkat ini.';
+                    } else if (/NotReadableError|TrackStartError/i.test(errStr)) {
+                        pesan = 'Kamera sedang digunakan oleh aplikasi lain.';
+                    }
+                    alert('Tidak dapat mengakses kamera: ' + pesan);
                     this.cameraScannerOpen = false;
                 }
             });

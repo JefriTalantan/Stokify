@@ -978,14 +978,35 @@
                                 aspectRatio: 1.333333,
                             };
 
-                            await this.html5QrCodeInstance.start(
-                                { facingMode: "environment" },
-                                config,
-                                (decodedText) => this.handleCameraScanResult(decodedText)
-                            );
+                            try {
+                                await this.html5QrCodeInstance.start(
+                                    { facingMode: "environment" },
+                                    config,
+                                    (decodedText) => this.handleCameraScanResult(decodedText)
+                                );
+                            } catch (firstErr) {
+                                // Fallback untuk webcam laptop/PC yang tidak mendukung kamera belakang (environment)
+                                const cameras = await Html5Qrcode.getCameras();
+                                if (cameras && cameras.length > 0) {
+                                    await this.html5QrCodeInstance.start(
+                                        cameras[0].id,
+                                        config,
+                                        (decodedText) => this.handleCameraScanResult(decodedText)
+                                    );
+                                } else {
+                                    throw firstErr;
+                                }
+                            }
                         } catch(err) {
                             console.error(err);
-                            alert('Tidak dapat mengakses kamera: ' + (err.message || 'Izin kamera ditolak. Berikan izin kamera pada browser Anda.'));
+                            const errStr = typeof err === 'string' ? err : (err?.message || '');
+                            let pesan = 'Izin kamera ditolak. Klik ikon pengaturan di sebelah kiri alamat website (stokifyapp.com), lalu ubah Camera menjadi Allow / Izinkan.';
+                            if (/NotFoundError|Requested device not found/i.test(errStr)) {
+                                pesan = 'Kamera tidak ditemukan pada perangkat ini.';
+                            } else if (/NotReadableError|TrackStartError/i.test(errStr)) {
+                                pesan = 'Kamera sedang digunakan oleh aplikasi lain. Tutup aplikasi kamera lain lalu coba lagi.';
+                            }
+                            alert('Tidak dapat mengakses kamera: ' + pesan);
                             this.cameraScannerOpen = false;
                         }
                     });
