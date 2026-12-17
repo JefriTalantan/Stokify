@@ -45,7 +45,12 @@ class EnsureActiveAccount
                 ]);
             }
 
-            // 3. Cek masa berlaku uji coba (trial) atau langganan kios (Super Admin selalu bebas)
+            // 3. Proteksi rute Super Admin untuk non-Super Admin (selalu 403)
+            if (! $user->isSuperAdmin() && $request->routeIs('superadmin.*')) {
+                abort(403, 'Akses khusus Super Admin Stokify.');
+            }
+
+            // 4. Cek masa berlaku uji coba (trial) atau langganan kios (Super Admin selalu bebas)
             if (! $user->isSuperAdmin() && $user->kios && $user->kios->isLanggananKedaluwarsa()) {
                 $allowedWhenExpired = $request->routeIs(
                     'langganan.*',

@@ -19,8 +19,8 @@ class LanggananTest extends TestCase
 
     protected function sampleStaticQris(): string
     {
-        // Payload EMVCo QRIS Statis standar pengujian
-        $base = '00020101021126570011ID.DANA.WWW011893600915300000000102090000000010303UMI5204541153033605802ID5915STOKIFY OFFICIAL6008JAYAPURA6304';
+        // Payload EMVCo QRIS Statis standar pengujian (5916 = 16 karakter STOKIFY OFFICIAL)
+        $base = '00020101021126570011ID.DANA.WWW011893600915300000000102090000000010303UMI5204541153033605802ID5916STOKIFY OFFICIAL6008JAYAPURA6304';
 
         return $base . QrisService::crc16Ccitt($base);
     }
@@ -147,6 +147,8 @@ class LanggananTest extends TestCase
 
         // 2. Kios A memilih Paket 1 Bulan (Rp 35.000) -> dapat kode unik & QRIS nominal terkunci
         $this->post(route('langganan.pilih_paket'), ['paket' => '1_bulan'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success')
             ->assertRedirect(route('langganan.index'));
 
         $tagihanA = TagihanLangganan::withoutGlobalScopes()->where('kios_id', $kiosA->id)->firstOrFail();
@@ -167,7 +169,9 @@ class LanggananTest extends TestCase
 
         // 4. Kios B memilih paket lalu mencoba mencuri / mengunggah file screenshot yang sama -> DITOLAK!
         $this->actingAs($adminB);
-        $this->post(route('langganan.pilih_paket'), ['paket' => '1_bulan']);
+        $this->post(route('langganan.pilih_paket'), ['paket' => '1_bulan'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success');
         $tagihanB = TagihanLangganan::withoutGlobalScopes()->where('kios_id', $kiosB->id)->firstOrFail();
 
         // Pastikan kode unik Kios B tidak kembar dengan Kios A
