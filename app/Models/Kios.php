@@ -45,6 +45,7 @@ class Kios extends Model
         'cakupan_kulakan_hari' => 'integer',
         'batas_stok_berlebih_hari' => 'integer',
         'margin_tipis_persen' => 'integer',
+        'langganan_berakhir_pada' => 'datetime',
     ];
 
     /**
@@ -125,5 +126,69 @@ class Kios extends Model
     public function shiftKasir(): HasMany
     {
         return $this->hasMany(ShiftKasir::class, 'kios_id');
+    }
+
+    /**
+     * Relasi ke riwayat tagihan langganan kios.
+     */
+    public function tagihanLangganan(): HasMany
+    {
+        return $this->hasMany(TagihanLangganan::class, 'kios_id');
+    }
+
+    /**
+     * Cek apakah kios memiliki akses aktif tanpa batas waktu (Owner / Unlimited).
+     */
+    public function isLanggananUnlimited(): bool
+    {
+        $tipe = $this->attributes['tipe_langganan'] ?? 'unlimited';
+
+        return $tipe === 'unlimited' || empty($this->attributes['langganan_berakhir_pada']);
+    }
+
+    /**
+     * Cek apakah masa uji coba (trial) atau masa langganan kios telah kedaluwarsa.
+     */
+    public function isLanggananKedaluwarsa(): bool
+    {
+        if ($this->isLanggananUnlimited()) {
+            return false;
+        }
+
+        return $this->langganan_berakhir_pada->isPast();
+    }
+
+    /**
+     * Hitung sisa hari aktif langganan / trial (0 jika sudah habis, null jika unlimited).
+     */
+    public function sisaHariLangganan(): ?int
+    {
+        if ($this->isLanggananUnlimited()) {
+            return null;
+        }
+
+        if ($this->langganan_berakhir_pada->isPast()) {
+            return 0;
+        }
+
+        $jamSisa = now()->diffInHours($this->langganan_berakhir_pada, false);
+
+        return max(1, (int) ceil($jamSisa / 24));
+    }
+
+    /**
+     * Label status langganan yang mudah dibaca manusia.
+     */
+    public function labelStatusLangganan(): string
+    {
+        if ($this->isLanggananUnlimited()) {
+            return 'Aktif Permanen';
+        }
+
+        if ($this->isLanggananKedaluwarsa()) {
+            return ($this->tipe_langganan === 'trial') ? 'Trial Berakhir' : 'Langganan Habis';
+        }
+
+        return ($this->tipe_langganan === 'trial') ? 'Uji Coba Gratis' : 'Langganan Aktif';
     }
 }

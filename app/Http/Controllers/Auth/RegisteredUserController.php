@@ -30,21 +30,32 @@ class RegisteredUserController extends Controller
     {
         $validated = $request->validated();
 
-        $user = DB::transaction(function () use ($validated) {
+        $pengaturan = \App\Models\PengaturanLangganan::ambil();
+        $hariTrial = max(1, (int) ($pengaturan->hari_trial ?: 7));
+        $emailClean = strtolower($validated['email']);
+        $isOwnerAccount = ($emailClean === 'stokify.app27@gmail.com');
+
+        $user = DB::transaction(function () use ($validated, $hariTrial, $emailClean, $isOwnerAccount) {
             // 1. Buat record Kios (Identitas Ruang Data / Tenant)
-            $kios = Kios::create([
+            $kios = new Kios([
                 'nama_kios' => $validated['nama_kios'],
                 'alamat' => $validated['alamat'] ?? null,
                 'no_telepon' => $validated['no_telepon'] ?? null,
                 'status' => 'aktif',
             ]);
 
+            if (\Illuminate\Support\Facades\Schema::hasColumn('kios', 'tipe_langganan')) {
+                $kios->tipe_langganan = $isOwnerAccount ? 'unlimited' : 'trial';
+                $kios->langganan_berakhir_pada = $isOwnerAccount ? null : now('Asia/Jayapura')->addDays($hariTrial);
+            }
+            $kios->save();
+
             // 2. Buat record User Pemilik (Admin)
             // Catatan: Role di-hardcode 'admin' (tidak boleh diambil dari input form)
-            return User::create([
+            $newUser = new User([
                 'kios_id' => $kios->id,
                 'name' => $validated['name'],
-                'email' => strtolower($validated['email']),
+                'email' => $emailClean,
                 'username' => isset($validated['username']) && filled($validated['username']) 
                     ? strtolower($validated['username']) 
                     : null,
@@ -52,6 +63,13 @@ class RegisteredUserController extends Controller
                 'role' => 'admin',
                 'is_aktif' => true,
             ]);
+
+            if ($isOwnerAccount && \Illuminate\Support\Facades\Schema::hasColumn('users', 'is_superadmin')) {
+                $newUser->is_superadmin = true;
+            }
+            $newUser->save();
+
+            return $newUser;
         });
 
         event(new Registered($user));

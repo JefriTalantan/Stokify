@@ -47,7 +47,17 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
         'is_aktif' => 'boolean',
+        'is_superadmin' => 'boolean',
     ];
+
+    /**
+     * Cek apakah pengguna adalah Super Admin pemilik platform Stokify.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return (bool) ($this->attributes['is_superadmin'] ?? false)
+            || strtolower((string) $this->email) === 'stokify.app27@gmail.com';
+    }
 
     /**
      * Relasi ke model Kios.

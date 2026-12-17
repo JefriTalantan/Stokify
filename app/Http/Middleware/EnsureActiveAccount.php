@@ -44,6 +44,28 @@ class EnsureActiveAccount
                     'username' => 'Kios Anda sedang dinonaktifkan.',
                 ]);
             }
+
+            // 3. Cek masa berlaku uji coba (trial) atau langganan kios (Super Admin selalu bebas)
+            if (! $user->isSuperAdmin() && $user->kios && $user->kios->isLanggananKedaluwarsa()) {
+                $allowedWhenExpired = $request->routeIs(
+                    'langganan.*',
+                    'profile.*',
+                    'logout'
+                );
+
+                if (! $allowedWhenExpired) {
+                    $pesan = 'Masa uji coba / langganan kios Anda telah berakhir. Silakan perpanjang langganan untuk melanjutkan operasional (seluruh data kios Anda tetap tersimpan aman).';
+
+                    if ($request->expectsJson()) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => $pesan,
+                        ], 403);
+                    }
+
+                    return redirect()->route('langganan.index')->with('warning', $pesan);
+                }
+            }
         }
 
         return $next($request);
