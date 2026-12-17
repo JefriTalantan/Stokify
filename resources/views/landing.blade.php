@@ -660,6 +660,78 @@
         </div>
     </section>
 
+    <!-- SECTION 6B: PAKET & HARGA LANGGANAN -->
+    @php
+        $pengaturanLanding = \App\Models\PengaturanLangganan::ambil();
+        $paketLanding = $pengaturanLanding->daftarPaket();
+    @endphp
+    <section id="harga" class="py-16 sm:py-20 bg-white border-t border-[#E5E7EB]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <span class="inline-block px-3 py-1 rounded-full bg-[#DCFCE7] text-xs font-bold text-[#166534] uppercase tracking-wider">
+                    UJI COBA GRATIS {{ $pengaturanLanding->hari_trial }} HARI
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-black text-[#111827] tracking-tight">
+                    Harga Terjangkau untuk Kios & UMKM
+                </h2>
+                <p class="text-sm text-[#4B5563]">
+                    Coba seluruh fitur secara gratis selama {{ $pengaturanLanding->hari_trial }} hari pertama tanpa bayar di depan. Lanjut berlangganan kapan saja lewat pembayaran QRIS instan.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                @foreach ($paketLanding as $pkt)
+                    <div class="relative bg-[#F6F7F5] rounded-3xl p-7 flex flex-col justify-between transition {{ $pkt['populer'] ? 'border-2 border-[#166534] shadow-md bg-white' : 'border border-[#E5E7EB] hover:border-[#166534]' }}">
+                        @if ($pkt['populer'])
+                            <span class="absolute -top-3 right-6 px-3 py-0.5 rounded-full bg-[#166534] text-white text-[10px] font-bold uppercase tracking-wider">
+                                Paling Hemat & Diminati
+                            </span>
+                        @endif
+
+                        <div class="space-y-4">
+                            <div>
+                                <span class="text-xs font-bold text-[#166534] uppercase tracking-wider">{{ $pkt['label_durasi'] }}</span>
+                                <h3 class="text-xl font-black text-[#111827] mt-1">{{ $pkt['nama'] }}</h3>
+                                <p class="text-xs text-[#4B5563] mt-1">{{ $pkt['deskripsi'] }}</p>
+                            </div>
+
+                            <div class="pt-3 border-t border-[#E5E7EB]">
+                                <span class="text-3xl font-black text-[#111827] tabular-nums">Rp {{ number_format($pkt['harga'], 0, ',', '.') }}</span>
+                                @if ($pkt['hemat'] && $pkt['hemat'] > 0)
+                                    <span class="block mt-1 text-xs font-bold text-[#166534]">Hemat Rp {{ number_format($pkt['hemat'], 0, ',', '.') }}</span>
+                                @else
+                                    <span class="block mt-1 text-xs text-[#6B7280]">Hanya sekitar Rp {{ number_format((int) round($pkt['harga'] / 30), 0, ',', '.') }} / hari</span>
+                                @endif
+                            </div>
+
+                            <ul class="space-y-2 text-xs text-[#374151] pt-2">
+                                <li class="flex items-center gap-2">
+                                    <span class="text-[#166534] font-bold">&#10003;</span>
+                                    <span>Akses Penuh Kasir POS & Scan Kamera</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="text-[#166534] font-bold">&#10003;</span>
+                                    <span>Manajemen Stok, Barang Masuk & Shift</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="text-[#166534] font-bold">&#10003;</span>
+                                    <span>Laporan PDF & Ruang Data Kios Terpisah</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="mt-7">
+                            <a href="{{ route('register') }}"
+                               class="w-full py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center transition {{ $pkt['populer'] ? 'bg-[#166534] hover:bg-[#14532D] text-white shadow-sm' : 'bg-white hover:bg-gray-50 text-[#111827] border border-[#E5E7EB]' }}">
+                                Coba Gratis {{ $pengaturanLanding->hari_trial }} Hari
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
     <!-- SECTION 7: CALL TO ACTION BOTTOM -->
     <section class="py-16 bg-[#166534] text-white border-t border-[#14532D]">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">

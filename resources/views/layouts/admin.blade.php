@@ -19,8 +19,9 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700|poppins:500,600,700,800&display=swap" rel="stylesheet" />
 
-    <!-- Pustaka Barcode Scanner Kamera -->
+    <!-- Pustaka Barcode Scanner Kamera & Generator QRIS -->
     <script src="{{ asset('vendor/html5-qrcode/html5-qrcode.min.js') }}"></script>
+    <script src="{{ asset('vendor/qrcode/qrcode.min.js') }}"></script>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -211,7 +212,30 @@
                             <span>Pengaturan Kios</span>
                         </a>
 
-                        <!-- 9. Optimasi Kecepatan Sistem -->
+                        <!-- 9. Langganan Kios -->
+                        <a href="{{ route('langganan.index') }}" 
+                           data-turbo-preload
+                           @click="sidebarOpen = false"
+                           class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-150 {{ request()->routeIs('langganan.*') ? 'bg-white text-[#14532D] font-bold shadow-md shadow-black/20' : 'text-emerald-100/90 hover:bg-white/10 hover:text-white font-medium' }}">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-4 h-4 {{ request()->routeIs('langganan.*') ? 'text-[#14532D]' : 'text-emerald-300/80' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                                    <line x1="2" y1="10" x2="22" y2="10" />
+                                </svg>
+                                <span>Langganan Kios</span>
+                            </div>
+                            @php
+                                $navKios = auth()->user()?->kios;
+                                $navSisa = $navKios?->sisaHariLangganan();
+                            @endphp
+                            @if ($navKios && ! $navKios->isLanggananUnlimited())
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded {{ $navSisa !== null && $navSisa <= 3 ? 'bg-amber-400 text-slate-900' : 'bg-emerald-800/80 text-emerald-100' }}">
+                                    {{ $navSisa }}h
+                                </span>
+                            @endif
+                        </a>
+
+                        <!-- 10. Optimasi Kecepatan Sistem -->
                         <a href="{{ route('admin.optimasi') }}" 
                            @click="sidebarOpen = false"
                            title="Segarkan cache dan optimalkan kecepatan website"
@@ -221,6 +245,20 @@
                             </svg>
                             <span>Optimalkan Sistem</span>
                         </a>
+
+                        @if (auth()->user()?->isSuperAdmin())
+                            <div class="pt-3 mt-2 border-t border-white/10 space-y-1">
+                                <p class="text-[10px] font-bold tracking-wider text-amber-300/90 uppercase px-3 py-1">SUPER ADMIN</p>
+                                <a href="{{ route('superadmin.langganan.index') }}" 
+                                   @click="sidebarOpen = false"
+                                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition-all duration-150 {{ request()->routeIs('superadmin.*') ? 'bg-amber-300 text-slate-900 font-bold shadow-md shadow-black/20' : 'text-amber-100 hover:bg-white/10 hover:text-white font-semibold' }}">
+                                    <svg class="w-4 h-4 {{ request()->routeIs('superadmin.*') ? 'text-slate-900' : 'text-amber-300' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                    </svg>
+                                    <span>Kelola Langganan & QRIS</span>
+                                </a>
+                            </div>
+                        @endif
                     </div>
 
                 </nav>
@@ -303,6 +341,34 @@
                     </div>
                 </div>
             </header>
+
+            <!-- Banner Pengingat Masa Uji Coba / Langganan Kios -->
+            @php
+                $bannerKios = auth()->user()?->kios;
+                $bannerSisa = $bannerKios?->sisaHariLangganan();
+            @endphp
+            @if ($bannerKios && ! auth()->user()?->isSuperAdmin() && ! $bannerKios->isLanggananUnlimited() && ! request()->routeIs('langganan.*'))
+                @if ($bannerKios->tipe_langganan === 'trial' && ! $bannerKios->isLanggananKedaluwarsa())
+                    <div class="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 font-bold text-[10px] uppercase">Uji Coba Gratis</span>
+                            <span>Masa uji coba kios Anda tersisa <strong>{{ $bannerSisa }} hari</strong> (hingga {{ $bannerKios->langganan_berakhir_pada?->timezone('Asia/Jayapura')->format('d/m/Y') }}).</span>
+                        </div>
+                        <a href="{{ route('langganan.index') }}" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white font-bold text-[11px] transition">
+                            <span>Berlangganan Sekarang</span>
+                            <span>&rarr;</span>
+                        </a>
+                    </div>
+                @elseif ($bannerKios->tipe_langganan === 'berbayar' && $bannerSisa !== null && $bannerSisa <= 5 && $bannerSisa > 0)
+                    <div class="bg-blue-50 border-b border-blue-200 px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-blue-900">
+                        <span>Masa aktif langganan kios Anda tersisa <strong>{{ $bannerSisa }} hari</strong>. Perpanjang lebih awal tanpa kehilangan sisa hari aktif.</span>
+                        <a href="{{ route('langganan.index') }}" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold text-[11px] transition">
+                            <span>Perpanjang Langganan</span>
+                            <span>&rarr;</span>
+                        </a>
+                    </div>
+                @endif
+            @endif
 
             <!-- Main Page Content Container (max-w-7xl, mx-auto, px-4 sm:px-6 lg:px-8 py-6) -->
             <main class="flex-1 py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">

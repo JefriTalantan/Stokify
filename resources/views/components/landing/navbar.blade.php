@@ -29,6 +29,9 @@
                 <a href="#cara-kerja" class="px-3.5 py-2 text-xs font-semibold text-gray-700 hover:text-[#166534] rounded-lg hover:bg-[#DCFCE7]/50 transition">
                     Cara Kerja
                 </a>
+                <a href="#harga" class="px-3.5 py-2 text-xs font-semibold text-gray-700 hover:text-[#166534] rounded-lg hover:bg-[#DCFCE7]/50 transition">
+                    Harga
+                </a>
                 <a href="#kontak" class="px-3.5 py-2 text-xs font-semibold text-gray-700 hover:text-[#166534] rounded-lg hover:bg-[#DCFCE7]/50 transition">
                     Kontak
                 </a>
@@ -83,6 +86,7 @@
             <a href="#tentang" @click="mobileOpen = false" class="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-[#DCFCE7]/60 hover:text-[#166534]">Tentang Stokify</a>
             <a href="#fitur" @click="mobileOpen = false" class="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-[#DCFCE7]/60 hover:text-[#166534]">Fitur Unggulan</a>
             <a href="#cara-kerja" @click="mobileOpen = false" class="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-[#DCFCE7]/60 hover:text-[#166534]">Cara Kerja</a>
+            <a href="#harga" @click="mobileOpen = false" class="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-[#DCFCE7]/60 hover:text-[#166534]">Harga</a>
             <a href="#kontak" @click="mobileOpen = false" class="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-[#DCFCE7]/60 hover:text-[#166534]">Kontak</a>
         </div>
         <div class="pt-3 border-t border-gray-100 flex flex-col gap-2">

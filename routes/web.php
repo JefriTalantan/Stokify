@@ -14,7 +14,9 @@ use App\Http\Controllers\Admin\PenyesuaianStokController;
 use App\Http\Controllers\Admin\ShiftKasirController as AdminShiftKasirController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Kasir\KasirController;
+use App\Http\Controllers\LanggananController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SuperAdmin\SuperAdminLanggananController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -40,15 +42,16 @@ Route::get('/dashboard', function () {
 Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Optimasi Kecepatan Sistem (Cache Config, Route, & View secara instan via Web)
+    // Optimasi Kecepatan Sistem & Sinkronisasi Migrasi (via Web tanpa SSH)
     Route::get('/optimasi-sistem', function () {
         try {
+            \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
             \Illuminate\Support\Facades\Artisan::call('optimize:clear');
             \Illuminate\Support\Facades\Artisan::call('optimize');
             \Illuminate\Support\Facades\Artisan::call('view:cache');
 
             return redirect()->route('admin.dashboard')
-                ->with('success', 'Performa sistem berhasil dioptimalkan! Cache konfigurasi dan rute kini aktif.');
+                ->with('success', 'Database tersinkronisasi dan performa sistem berhasil dioptimalkan!');
         } catch (\Throwable $e) {
             return redirect()->route('admin.dashboard')
                 ->with('error', 'Gagal melakukan optimasi: ' . $e->getMessage());
@@ -175,12 +178,31 @@ Route::middleware(['auth', 'active'])->prefix('kasir')->name('kasir.')->group(fu
     Route::get('/shift/{shift}/rekap', [KasirController::class, 'rekapShift'])->name('shift.rekap');
 });
 
-// Profil Pengguna (admin & kasir) & Notifikasi Realtime
+// Profil Pengguna (admin & kasir), Langganan Kios, & Panel Super Admin
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/notifikasi-stok', [KasirController::class, 'notifikasiStok'])->name('notifikasi.stok');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Halaman Langganan Kios (Tetap dapat diakses saat masa trial / langganan kios habis)
+    Route::prefix('langganan')->name('langganan.')->group(function () {
+        Route::get('/', [LanggananController::class, 'index'])->name('index');
+        Route::post('/pilih-paket', [LanggananController::class, 'pilihPaket'])->name('pilih_paket');
+        Route::post('/tagihan/{tagihan}/batal', [LanggananController::class, 'batalTagihan'])->name('batal');
+        Route::post('/tagihan/{tagihan}/unggah-bukti', [LanggananController::class, 'unggahBukti'])->name('unggah_bukti');
+        Route::get('/tagihan/{tagihanId}/bukti', [LanggananController::class, 'lihatBukti'])->name('bukti');
+        Route::get('/qris-image', [LanggananController::class, 'gambarQrisAdmin'])->name('qris_image');
+    });
+
+    // Panel Khusus Super Admin (Pemilik Platform Stokify)
+    Route::prefix('superadmin/langganan')->name('superadmin.langganan.')->group(function () {
+        Route::get('/', [SuperAdminLanggananController::class, 'index'])->name('index');
+        Route::post('/tagihan/{tagihanId}/setujui', [SuperAdminLanggananController::class, 'setujui'])->name('setujui');
+        Route::post('/tagihan/{tagihanId}/tolak', [SuperAdminLanggananController::class, 'tolak'])->name('tolak');
+        Route::post('/pengaturan', [SuperAdminLanggananController::class, 'simpanPengaturan'])->name('pengaturan');
+        Route::post('/kios/{kios}/atur', [SuperAdminLanggananController::class, 'aturKios'])->name('atur_kios');
+    });
 });
 
 require __DIR__.'/auth.php';
