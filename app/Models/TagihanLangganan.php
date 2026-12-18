@@ -11,6 +11,11 @@ class TagihanLangganan extends Model
 {
     use HasFactory, BelongsToKios;
 
+    /**
+     * Batas waktu pembayaran tagihan dalam jam sebelum otomatis kedaluwarsa.
+     */
+    public const BATAS_BAYAR_JAM = 24;
+
     protected $table = 'tagihan_langganan';
 
     protected $fillable = [
@@ -50,5 +55,33 @@ class TagihanLangganan extends Model
     public function verifikator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'diverifikasi_oleh');
+    }
+
+    /**
+     * Tandai seluruh tagihan belum dibayar yang melewati batas waktu 24 jam sebagai kedaluwarsa.
+     */
+    public static function tandaiKedaluwarsaOtomatis(): int
+    {
+        return static::withoutGlobalScopes()
+            ->where('status', 'menunggu_pembayaran')
+            ->where('created_at', '<', now('Asia/Jayapura')->subHours(self::BATAS_BAYAR_JAM))
+            ->update(['status' => 'kedaluwarsa']);
+    }
+
+    /**
+     * Waktu batas akhir pembayaran tagihan (24 jam sejak dibuat).
+     */
+    public function batasBayarPada(): \Carbon\Carbon
+    {
+        return $this->created_at->copy()->addHours(self::BATAS_BAYAR_JAM);
+    }
+
+    /**
+     * Cek apakah tagihan ini sudah melewati batas waktu pembayaran.
+     */
+    public function isKedaluwarsa(): bool
+    {
+        return $this->status === 'kedaluwarsa'
+            || ($this->status === 'menunggu_pembayaran' && $this->created_at && $this->batasBayarPada()->isPast());
     }
 }

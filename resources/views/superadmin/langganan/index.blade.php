@@ -379,6 +379,8 @@
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Disetujui</span>
                                         @elseif ($rt->status === 'ditolak')
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Ditolak</span>
+                                        @elseif ($rt->status === 'kedaluwarsa')
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Kedaluwarsa</span>
                                         @elseif ($rt->status === 'dibatalkan')
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">Dibatalkan</span>
                                         @else

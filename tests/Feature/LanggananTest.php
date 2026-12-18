@@ -335,4 +335,62 @@ class LanggananTest extends TestCase
         $this->actingAs($kasir);
         $this->get(route('langganan.index'))->assertRedirect(route('kasir.index'));
     }
+
+    public function test_tagihan_belum_dibayar_otomatis_kedaluwarsa_setelah_24_jam_dan_label_rekening_tampil(): void
+    {
+        Storage::fake('local');
+
+        $pengaturan = PengaturanLangganan::ambilAtauBuat();
+        $pengaturan->update([
+            'qris_payload' => null,
+            'qris_image_path' => null,
+            'nama_bank' => 'BANK BNI',
+            'nomor_rekening' => '1234567890',
+            'atas_nama_rekening' => 'Owner Uji',
+        ]);
+
+        $kios = new Kios(['nama_kios' => 'Kios Uji Batas', 'status' => 'aktif']);
+        $kios->tipe_langganan = 'trial';
+        $kios->langganan_berakhir_pada = now('Asia/Jayapura')->addDays(5);
+        $kios->save();
+
+        $admin = User::create([
+            'kios_id' => $kios->id,
+            'name' => 'Admin Uji Batas',
+            'username' => 'admin_batas',
+            'email' => 'batas@kios.test',
+            'password' => Hash::make('password123'),
+            'role' => 'admin',
+            'is_aktif' => true,
+        ]);
+
+        $this->actingAs($admin);
+        $this->post(route('langganan.pilih_paket'), ['paket' => '1_bulan'])->assertSessionHas('success');
+
+        $tagihan = TagihanLangganan::withoutGlobalScopes()->where('kios_id', $kios->id)->firstOrFail();
+
+        // Saat QRIS kosong, label harus 'Transfer Rekening Bank' & tombol 'Batalkan / Ganti Paket'
+        $this->get(route('langganan.index'))
+            ->assertOk()
+            ->assertSee('Transfer Rekening Bank')
+            ->assertSee('Batalkan / Ganti Paket')
+            ->assertSee('1234567890');
+
+        // Simulasikan tagihan dibuat 25 jam lalu -> unggah bukti ditolak & status menjadi kedaluwarsa
+        TagihanLangganan::withoutGlobalScopes()
+            ->where('id', $tagihan->id)
+            ->update(['created_at' => now('Asia/Jayapura')->subHours(25)]);
+
+        $this->post(route('langganan.unggah_bukti', $tagihan->id), [
+            'bukti_bayar' => UploadedFile::fake()->image('terlambat.png', 200, 200),
+        ])->assertRedirect(route('langganan.index'))->assertSessionHas('warning');
+
+        $this->assertEquals('kedaluwarsa', $tagihan->fresh()->status);
+
+        // Halaman /langganan kembali menampilkan pilihan paket & badge Kedaluwarsa di riwayat
+        $this->get(route('langganan.index'))
+            ->assertOk()
+            ->assertSee('Pilih Paket Langganan Stokify')
+            ->assertSee('Kedaluwarsa');
+    }
 }

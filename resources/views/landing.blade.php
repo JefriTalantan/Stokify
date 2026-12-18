@@ -674,8 +674,9 @@
                 <h2 class="text-3xl sm:text-4xl font-black text-[#111827] tracking-tight">
                     Harga Terjangkau untuk Kios & UMKM
                 </h2>
+                @php $landingAdaQris = filled($pengaturanLanding->qris_payload) || filled($pengaturanLanding->qris_image_path); @endphp
                 <p class="text-sm text-[#4B5563]">
-                    Coba seluruh fitur secara gratis selama {{ $pengaturanLanding->hari_trial }} hari pertama tanpa bayar di depan. Lanjut berlangganan kapan saja lewat pembayaran QRIS instan.
+                    Coba seluruh fitur secara gratis selama {{ $pengaturanLanding->hari_trial }} hari pertama tanpa bayar di depan. Lanjut berlangganan kapan saja lewat {{ $landingAdaQris ? 'pembayaran QRIS instan' : 'transfer rekening bank' }}.
                 </p>
             </div>
 

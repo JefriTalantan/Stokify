@@ -37,6 +37,8 @@ class SuperAdminLanggananController extends Controller
                 ->with('warning', 'Tabel langganan belum tersedia di server. Silakan klik menu "Optimalkan Sistem" terlebih dahulu untuk menyinkronkan database.');
         }
 
+        TagihanLangganan::tandaiKedaluwarsaOtomatis();
+
         $pengaturan = PengaturanLangganan::ambil();
 
         $tagihanMenunggu = TagihanLangganan::withoutGlobalScopes()

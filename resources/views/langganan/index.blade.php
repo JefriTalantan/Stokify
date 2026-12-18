@@ -92,6 +92,7 @@
                      qrPayload: @js($tagihanAktif->qris_dinamis),
                      qrDataUrl: '',
                      copiedNominal: false,
+                     copiedRekening: false,
                      init() {
                          if (this.qrPayload && typeof qrcode !== 'undefined') {
                              try {
@@ -126,6 +127,11 @@
                          navigator.clipboard?.writeText(String(val));
                          this.copiedNominal = true;
                          setTimeout(() => this.copiedNominal = false, 2000);
+                     },
+                     salinRekening(val) {
+                         navigator.clipboard?.writeText(String(val));
+                         this.copiedRekening = true;
+                         setTimeout(() => this.copiedRekening = false, 2000);
                      }
                  }">
 
@@ -140,13 +146,18 @@
                             @endif
                         </div>
                         <h2 class="text-xl font-black text-slate-900 mt-1">{{ $tagihanAktif->nama_paket }} ({{ $tagihanAktif->durasi_hari }} Hari)</h2>
+                        @if ($tagihanAktif->status === 'menunggu_pembayaran' && $tagihanAktif->created_at)
+                            <p class="text-[11px] text-amber-800 mt-1">
+                                Selesaikan pembayaran sebelum <strong>{{ $tagihanAktif->batasBayarPada()->timezone('Asia/Jayapura')->translatedFormat('d F Y, H:i') }} WIT</strong> (otomatis kedaluwarsa setelah 24 jam).
+                            </p>
+                        @endif
                     </div>
 
                     @if ($tagihanAktif->status === 'menunggu_pembayaran')
                         <form method="POST" action="{{ route('langganan.batal', $tagihanAktif->id) }}" data-turbo="false">
                             @csrf
                             <button type="submit" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 transition">
-                                Ganti Pilihan Paket
+                                Batalkan / Ganti Paket
                             </button>
                         </form>
                     @endif
@@ -237,9 +248,19 @@
                             @endif
 
                             @if ($pengaturan->nomor_rekening)
-                                <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-1 text-xs">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Alternatif Transfer Rekening</span>
-                                    <p class="font-bold text-slate-900">{{ $pengaturan->nama_bank }} — <span class="font-mono">{{ $pengaturan->nomor_rekening }}</span></p>
+                                @php $adaQrisAktif = $tagihanAktif->qris_dinamis || $pengaturan->qris_image_path; @endphp
+                                <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-1.5 text-xs">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                        {{ $adaQrisAktif ? 'Alternatif Transfer Rekening' : 'Transfer Rekening Bank' }}
+                                    </span>
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <p class="font-bold text-slate-900">{{ $pengaturan->nama_bank }} — <span class="font-mono text-sm">{{ $pengaturan->nomor_rekening }}</span></p>
+                                        <button type="button"
+                                                @click="salinRekening(@js($pengaturan->nomor_rekening))"
+                                                class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[10px] font-bold text-slate-700 hover:bg-slate-100 transition">
+                                            <span x-text="copiedRekening ? 'Tersalin!' : 'Salin'"></span>
+                                        </button>
+                                    </div>
                                     @if ($pengaturan->atas_nama_rekening)
                                         <p class="text-slate-600">a.n. {{ $pengaturan->atas_nama_rekening }}</p>
                                     @endif
@@ -249,7 +270,7 @@
 
                             @if (! $tagihanAktif->qris_dinamis && ! $pengaturan->qris_image_path && ! $pengaturan->nomor_rekening)
                                 <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 space-y-1.5">
-                                    <p class="font-bold">QRIS Pembayaran Sedang Disiapkan Admin</p>
+                                    <p class="font-bold">Metode Pembayaran Sedang Disiapkan Admin</p>
                                     <p class="leading-relaxed">
                                         Silakan hubungi Admin melalui email resmi <a href="mailto:{{ $pengaturan->email_admin }}" class="font-bold underline">{{ $pengaturan->email_admin }}</a> dengan menyertakan nomor tagihan <strong>{{ $tagihanAktif->nomor_tagihan }}</strong>.
                                     </p>
@@ -423,6 +444,8 @@
                                                     <p class="text-[11px] text-rose-600 mt-1">{{ $rw->catatan_admin }}</p>
                                                 @endif
                                             </div>
+                                        @elseif ($rw->status === 'kedaluwarsa')
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Kedaluwarsa</span>
                                         @elseif ($rw->status === 'dibatalkan')
                                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">Dibatalkan</span>
                                         @else

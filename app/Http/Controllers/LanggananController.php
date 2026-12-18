@@ -35,6 +35,8 @@ class LanggananController extends Controller
         $riwayatTagihan = collect();
 
         try {
+            TagihanLangganan::tandaiKedaluwarsaOtomatis();
+
             $tagihanAktif = TagihanLangganan::where('kios_id', $kios->id)
                 ->whereIn('status', ['menunggu_pembayaran', 'menunggu_verifikasi'])
                 ->latest('id')
@@ -97,6 +99,9 @@ class LanggananController extends Controller
         }
 
         DB::transaction(function () use ($user, $kios, $pengaturan, $paket) {
+            // Lepaskan kode unik dari tagihan lain yang sudah melewati batas bayar 24 jam
+            TagihanLangganan::tandaiKedaluwarsaOtomatis();
+
             // Batalkan tagihan lama yang belum dibayar agar kode uniknya dilepas
             TagihanLangganan::where('kios_id', $kios->id)
                 ->where('status', 'menunggu_pembayaran')
@@ -147,8 +152,13 @@ class LanggananController extends Controller
             ]);
         });
 
+        $adaQris = filled($pengaturan->qris_payload) || filled($pengaturan->qris_image_path);
+        $instruksi = $adaQris
+            ? 'Silakan selesaikan pembayaran dan unggah bukti pembayaran Anda dalam 24 jam.'
+            : 'Silakan transfer ke rekening yang tertera dan unggah bukti pembayaran Anda dalam 24 jam.';
+
         return redirect()->route('langganan.index')
-            ->with('success', "Tagihan {$paket['nama']} berhasil dibuat. Silakan scan QRIS dan unggah bukti pembayaran Anda.");
+            ->with('success', "Tagihan {$paket['nama']} berhasil dibuat. {$instruksi}");
     }
 
     /**
@@ -164,7 +174,7 @@ class LanggananController extends Controller
         }
 
         return redirect()->route('langganan.index')
-            ->with('success', 'Tagihan dibatalkan. Silakan pilih paket langganan kembali.');
+            ->with('success', 'Tagihan telah dibatalkan. Anda dapat memilih paket lain kapan saja.');
     }
 
     /**
@@ -174,6 +184,15 @@ class LanggananController extends Controller
     {
         $user = $request->user();
         abort_unless($user->isAdmin() && (int) $tagihan->kios_id === (int) $user->kios_id, 403);
+
+        if ($tagihan->isKedaluwarsa()) {
+            if ($tagihan->status === 'menunggu_pembayaran') {
+                $tagihan->update(['status' => 'kedaluwarsa']);
+            }
+
+            return redirect()->route('langganan.index')
+                ->with('warning', 'Batas waktu pembayaran (24 jam) untuk tagihan ini telah habis. Silakan pilih paket kembali untuk membuat tagihan baru.');
+        }
 
         if (! in_array($tagihan->status, ['menunggu_pembayaran', 'ditolak'], true)) {
             return redirect()->route('langganan.index')
