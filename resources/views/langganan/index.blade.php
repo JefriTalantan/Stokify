@@ -59,7 +59,7 @@
                     @elseif ($isExpired)
                         Masa Aktif Kios Telah Berakhir
                     @else
-                        Sisa Masa Aktif: {{ $sisaHari }} Hari Lagi
+                        Sisa Masa Aktif {{ $sisaHari }} Hari Lagi
                     @endif
                 </h1>
 
