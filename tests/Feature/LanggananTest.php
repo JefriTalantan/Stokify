@@ -168,24 +168,40 @@ class LanggananTest extends TestCase
         $this->assertEquals('menunggu_verifikasi', $tagihanA->status);
 
         // 4. Kios B memilih paket lalu mencoba mencuri / mengunggah file screenshot yang sama -> DITOLAK!
+        $this->flushSession();
         $this->actingAs($adminB);
         $this->post(route('langganan.pilih_paket'), ['paket' => '1_bulan'])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('success');
+            ->assertSessionHas('success')
+            ->assertRedirect(route('langganan.index'));
         $tagihanB = TagihanLangganan::withoutGlobalScopes()->where('kios_id', $kiosB->id)->firstOrFail();
 
         // Pastikan kode unik Kios B tidak kembar dengan Kios A
         $this->assertNotEquals($tagihanA->kode_unik, $tagihanB->kode_unik);
 
+        // Pastikan Kios B tidak bisa mengintip bukti pembayaran milik Kios A (isolasi tenant)
+        $this->get(route('langganan.bukti', $tagihanA->id))->assertNotFound();
+
+        $buktiDuplikat = UploadedFile::fake()->createWithContent(
+            'bukti-curang.png',
+            file_get_contents($buktiAsli->getRealPath())
+        );
         $resCurang = $this->post(route('langganan.unggah_bukti', $tagihanB->id), [
-            'bukti_bayar' => $buktiAsli,
+            'bukti_bayar' => $buktiDuplikat,
         ]);
         $resCurang->assertSessionHasErrors('bukti_bayar');
         $this->assertEquals('menunggu_pembayaran', $tagihanB->fresh()->status);
 
+        // Kios B bisa membatalkan tagihan yang belum dibayar
+        $this->post(route('langganan.batal', $tagihanB->id))
+            ->assertRedirect(route('langganan.index'));
+        $this->assertEquals('dibatalkan', $tagihanB->fresh()->status);
+
         // 5. Super Admin menyetujui pembayaran Kios A -> Kios A langsung aktif 30 hari!
+        $this->flushSession();
         $this->actingAs($superAdmin);
         $this->get(route('superadmin.langganan.index'))->assertOk()->assertSee('Kios Maju Bersama');
+        $this->get(route('langganan.bukti', $tagihanA->id))->assertOk();
         $this->post(route('superadmin.langganan.setujui', $tagihanA->id))
             ->assertRedirect(route('superadmin.langganan.index'));
 
@@ -194,8 +210,126 @@ class LanggananTest extends TestCase
         $this->assertEquals('berbayar', $kiosA->tipe_langganan);
         $this->assertEquals(30, $kiosA->sisaHariLangganan());
 
-        // 6. Kios A kini bisa masuk ke Dashboard & Kasir POS kembali
+        // 6. Kios A kini bisa masuk ke Dashboard & Kasir POS kembali, namun tetap 403 di panel Super Admin
+        $this->flushSession();
         $this->actingAs($adminA);
         $this->get(route('admin.dashboard'))->assertOk();
+        $this->get(route('superadmin.langganan.index'))->assertForbidden();
+
+        // 7. Perpanjangan lebih awal: Kios A pilih paket 1 bulan lagi & disetujui -> sisa hari menjadi ~60 hari
+        $this->post(route('langganan.pilih_paket'), ['paket' => '1_bulan'])->assertSessionHas('success');
+        $tagihanA2 = TagihanLangganan::withoutGlobalScopes()
+            ->where('kios_id', $kiosA->id)
+            ->where('status', 'menunggu_pembayaran')
+            ->firstOrFail();
+        $this->post(route('langganan.unggah_bukti', $tagihanA2->id), [
+            'bukti_bayar' => UploadedFile::fake()->image('bukti-perpanjang.png', 300, 500),
+        ])->assertSessionHas('success');
+
+        $this->flushSession();
+        $this->actingAs($superAdmin);
+        $this->post(route('superadmin.langganan.setujui', $tagihanA2->id))->assertSessionHas('success');
+        $this->assertEquals(60, $kiosA->fresh()->sisaHariLangganan());
+    }
+
+    public function test_kasir_terkunci_saat_kios_habis_dan_superadmin_dapat_menolak_serta_mengatur_qris(): void
+    {
+        Storage::fake('local');
+
+        $kiosOwner = Kios::create(['nama_kios' => 'Kios Owner', 'status' => 'aktif']);
+        $superAdmin = new User([
+            'kios_id' => $kiosOwner->id,
+            'name' => 'Super Admin',
+            'username' => 'sa_owner',
+            'email' => 'stokify.app27@gmail.com',
+            'password' => Hash::make('password123'),
+            'role' => 'admin',
+            'is_aktif' => true,
+        ]);
+        $superAdmin->is_superadmin = true;
+        $superAdmin->save();
+
+        $kios = new Kios(['nama_kios' => 'Kios Uji Kasir', 'status' => 'aktif']);
+        $kios->tipe_langganan = 'trial';
+        $kios->langganan_berakhir_pada = now('Asia/Jayapura')->subMinutes(10);
+        $kios->save();
+
+        $admin = User::create([
+            'kios_id' => $kios->id,
+            'name' => 'Admin Uji',
+            'username' => 'admin_uji_k',
+            'email' => 'admin_uji@kios.test',
+            'password' => Hash::make('password123'),
+            'role' => 'admin',
+            'is_aktif' => true,
+        ]);
+        $kasir = User::create([
+            'kios_id' => $kios->id,
+            'name' => 'Kasir Uji',
+            'username' => 'kasir_uji_k',
+            'email' => null,
+            'password' => Hash::make('password123'),
+            'role' => 'kasir',
+            'is_aktif' => true,
+        ]);
+
+        // Kasir diarahkan ke layar terkunci saat kios expired dan dilarang membuat tagihan
+        $this->actingAs($kasir);
+        $this->get(route('kasir.index'))->assertRedirect(route('langganan.index'));
+        $this->get(route('langganan.index'))->assertOk()->assertSee('Akses Kios Terkunci Sementara');
+        $this->post(route('langganan.pilih_paket'), ['paket' => '1_bulan'])->assertForbidden();
+
+        // Admin buat tagihan sebelum QRIS diatur -> upload bukti -> Super Admin tolak
+        $this->flushSession();
+        $this->actingAs($admin);
+        $this->post(route('langganan.pilih_paket'), ['paket' => '1_bulan'])->assertSessionHas('success');
+        $tagihan = TagihanLangganan::withoutGlobalScopes()->where('kios_id', $kios->id)->firstOrFail();
+        $this->assertNull($tagihan->qris_dinamis);
+
+        // Super Admin tolak QRIS tidak valid, lalu simpan QRIS valid -> tagihan pending otomatis mendapat qris_dinamis
+        $this->flushSession();
+        $this->actingAs($superAdmin);
+        $this->post(route('superadmin.langganan.pengaturan'), [
+            'hari_trial' => 7,
+            'harga_1_bulan' => 35000,
+            'harga_6_bulan' => 159000,
+            'harga_1_tahun' => 299000,
+            'qris_payload' => 'INVALID-QR-STRING',
+            'email_admin' => 'stokify.app27@gmail.com',
+        ])->assertSessionHasErrors('qris_payload');
+
+        $this->post(route('superadmin.langganan.pengaturan'), [
+            'hari_trial' => 7,
+            'harga_1_bulan' => 35000,
+            'harga_6_bulan' => 159000,
+            'harga_1_tahun' => 299000,
+            'qris_payload' => $this->sampleStaticQris(),
+            'qris_merchant_name' => '',
+            'email_admin' => 'stokify.app27@gmail.com',
+        ])->assertSessionHas('success');
+
+        $this->assertEquals('STOKIFY OFFICIAL', PengaturanLangganan::ambil()->qris_merchant_name);
+        $this->assertNotNull($tagihan->fresh()->qris_dinamis);
+
+        // Super Admin menolak tagihan dengan alasan -> tampil di halaman langganan admin
+        $this->post(route('superadmin.langganan.tolak', $tagihan->id), [
+            'catatan_admin' => 'Dana belum masuk ke mutasi rekening.',
+        ])->assertSessionHas('warning');
+        $this->assertEquals('ditolak', $tagihan->fresh()->status);
+
+        $this->flushSession();
+        $this->actingAs($admin);
+        $this->get(route('langganan.index'))->assertOk()->assertSee('Dana belum masuk ke mutasi rekening.');
+
+        // Super Admin mengaktifkan kios secara manual (+30 hari) -> kasir langsung bisa akses kasir lagi
+        $this->flushSession();
+        $this->actingAs($superAdmin);
+        $this->post(route('superadmin.langganan.atur_kios', $kios->id), ['aksi' => 'tambah_30'])
+            ->assertSessionHas('success');
+        $this->assertFalse($kios->fresh()->isLanggananKedaluwarsa());
+
+        $this->flushSession();
+        $this->actingAs($kasir);
+        $this->get(route('langganan.index'))->assertRedirect(route('kasir.index'));
     }
 }

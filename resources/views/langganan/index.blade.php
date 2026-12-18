@@ -69,7 +69,7 @@
                     @elseif ($isExpired)
                         Seluruh data barang, riwayat stok, dan transaksi penjualan kios Anda <strong>tetap tersimpan utuh</strong>. Pilih paket di bawah untuk membuka kembali akses operasional kios.
                     @else
-                        Aktif hingga <strong>{{ $kios->langganan_berakhir_pada?->timezone('Asia/Jayapura')->format('d F Y, H:i') }} WIT</strong>. Jika Anda memperpanjang lebih awal, durasi paket baru otomatis ditambahkan di atas sisa hari aktif Anda.
+                        Aktif hingga <strong>{{ $kios->langganan_berakhir_pada?->timezone('Asia/Jayapura')->translatedFormat('d F Y, H:i') }} WIT</strong>. Jika Anda memperpanjang lebih awal, durasi paket baru otomatis ditambahkan di atas sisa hari aktif Anda.
                     @endif
                 </p>
             </div>
@@ -98,7 +98,25 @@
                                  const qr = qrcode(0, 'M');
                                  qr.addData(this.qrPayload);
                                  qr.make();
-                                 this.qrDataUrl = qr.createDataURL(6, 10);
+                                 const count = qr.getModuleCount();
+                                 const cell = 6;
+                                 const margin = 24;
+                                 const size = count * cell + margin * 2;
+                                 const canvas = document.createElement('canvas');
+                                 canvas.width = size;
+                                 canvas.height = size;
+                                 const ctx = canvas.getContext('2d');
+                                 ctx.fillStyle = '#FFFFFF';
+                                 ctx.fillRect(0, 0, size, size);
+                                 ctx.fillStyle = '#000000';
+                                 for (let r = 0; r < count; r++) {
+                                     for (let c = 0; c < count; c++) {
+                                         if (qr.isDark(r, c)) {
+                                             ctx.fillRect(margin + c * cell, margin + r * cell, cell, cell);
+                                         }
+                                     }
+                                 }
+                                 this.qrDataUrl = canvas.toDataURL('image/png');
                              } catch (e) {
                                  console.error(e);
                              }
@@ -202,7 +220,7 @@
 
                                     <template x-if="qrDataUrl">
                                         <a :href="qrDataUrl"
-                                           download="QRIS-{{ $tagihanAktif->nomor_tagihan }}.gif"
+                                           download="QRIS-{{ $tagihanAktif->nomor_tagihan }}.png"
                                            class="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
                                             <span>Unduh Gambar QRIS ke Galeri</span>
                                         </a>
@@ -245,7 +263,7 @@
                                 <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#166534] text-[10px] font-bold uppercase tracking-wider mb-1">Langkah Terakhir</span>
                                 <h3 class="text-base font-bold text-slate-900">Unggah Bukti Pembayaran</h3>
                                 <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                    Setelah berhasil membayar sebesar <strong>Rp {{ number_format($tagihanAktif->total_bayar, 0, ',', '.') }}</strong>, unggah tangkapan layar (*screenshot*) bukti transaksi di bawah ini.
+                                    Setelah berhasil membayar sebesar <strong>Rp {{ number_format($tagihanAktif->total_bayar, 0, ',', '.') }}</strong>, unggah tangkapan layar (<em>screenshot</em>) bukti transaksi di bawah ini.
                                 </p>
                             </div>
 
@@ -286,6 +304,18 @@
 
                     </div>
                 @endif
+            </div>
+        @endif
+
+        <!-- PEMBERITAHUAN JIKA TAGIHAN TERAKHIR DITOLAK -->
+        @php
+            $tagihanTerakhir = $riwayatTagihan->first();
+        @endphp
+        @if (! $tagihanAktif && $tagihanTerakhir && $tagihanTerakhir->status === 'ditolak')
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-5 text-xs text-rose-900 space-y-1">
+                <p class="font-bold text-rose-950">Tagihan Terakhir ({{ $tagihanTerakhir->nomor_tagihan }}) Belum Dapat Disetujui</p>
+                <p><strong>Catatan Admin:</strong> {{ $tagihanTerakhir->catatan_admin ?: 'Bukti pembayaran tidak sesuai.' }}</p>
+                <p class="text-[11px] text-rose-700 pt-0.5">Silakan pilih paket di bawah untuk membuat tagihan baru dan unggah bukti transaksi yang sah.</p>
             </div>
         @endif
 

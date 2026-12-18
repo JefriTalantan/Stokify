@@ -5,21 +5,38 @@
              qrisMerchant: @js(old('qris_merchant_name', $pengaturan->qris_merchant_name ?? 'Stokify Official')),
              scanStatus: '',
              scanSuccess: false,
+             ekstrakMerchantQris(raw) {
+                 let pos = 0;
+                 while (pos + 4 <= raw.length) {
+                     const tag = raw.substring(pos, pos + 2);
+                     const len = parseInt(raw.substring(pos + 2, pos + 4), 10);
+                     if (isNaN(len) || pos + 4 + len > raw.length) break;
+                     const val = raw.substring(pos + 4, pos + 4 + len);
+                     if (tag === '59') return val.trim();
+                     if (tag === '63') break;
+                     pos += 4 + len;
+                 }
+                 return '';
+             },
              async bacaFileQris(event) {
                  const file = event.target.files?.[0];
                  if (!file) return;
                  this.scanStatus = 'Membaca kode QRIS dari gambar...';
                  this.scanSuccess = false;
+                 let scanner = null;
                  try {
                      if (typeof Html5Qrcode === 'undefined') {
                          this.scanStatus = 'Gambar dipilih (akan disimpan sebagai gambar QRIS).';
                          return;
                      }
-                     let tempDiv = document.getElementById('qris-hidden-decoder');
-                     const scanner = new Html5Qrcode('qris-hidden-decoder');
+                     scanner = new Html5Qrcode('qris-hidden-decoder');
                      const decoded = await scanner.scanFile(file, false);
                      if (decoded && decoded.startsWith('000201')) {
                          this.qrisPayload = decoded.trim();
+                         const detectedMerchant = this.ekstrakMerchantQris(this.qrisPayload);
+                         if (detectedMerchant && (!this.qrisMerchant || this.qrisMerchant === 'Stokify Official')) {
+                             this.qrisMerchant = detectedMerchant;
+                         }
                          this.scanSuccess = true;
                          this.scanStatus = 'Kode QRIS Nasional berhasil terbaca otomatis! Sistem siap mengunci nominal unik secara otomatis.';
                      } else {
@@ -27,6 +44,10 @@
                      }
                  } catch (err) {
                      this.scanStatus = 'Gambar QRIS siap disimpan (pastikan gambar QRIS jelas dan tidak terpotong agar nominal otomatis aktif).';
+                 } finally {
+                     if (scanner) {
+                         try { await scanner.clear(); } catch (e) {}
+                     }
                  }
              }
          }">

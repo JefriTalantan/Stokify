@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -27,9 +28,14 @@ class SuperAdminLanggananController extends Controller
     /**
      * Panel utama Super Admin: Verifikasi bukti bayar, daftar seluruh kios, dan pengaturan QRIS & harga paket.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $this->pastikanSuperAdmin($request);
+
+        if (! Schema::hasTable('tagihan_langganan') || ! Schema::hasTable('pengaturan_langganan')) {
+            return redirect()->route('admin.dashboard')
+                ->with('warning', 'Tabel langganan belum tersedia di server. Silakan klik menu "Optimalkan Sistem" terlebih dahulu untuk menyinkronkan database.');
+        }
 
         $pengaturan = PengaturanLangganan::ambil();
 

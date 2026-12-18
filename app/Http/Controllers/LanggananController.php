@@ -18,10 +18,16 @@ class LanggananController extends Controller
     /**
      * Halaman status langganan kios, pemilihan paket, pembayaran QRIS nominal otomatis, & unggah bukti.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
         $kios = $user->kios;
+
+        // Kasir dari kios yang masih aktif langsung diarahkan kembali ke layar kasir
+        if ($user->isKasir() && $kios && ! $kios->isLanggananKedaluwarsa()) {
+            return redirect()->route('kasir.index');
+        }
+
         $pengaturan = PengaturanLangganan::ambil();
         $paketList = $pengaturan->daftarPaket();
 
