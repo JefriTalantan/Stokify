@@ -142,8 +142,9 @@ class LanggananTest extends TestCase
         $this->get(route('kasir.index'))->assertRedirect(route('langganan.index'));
         $this->get(route('langganan.index'))->assertOk()->assertSee('Masa Aktif Kios Telah Berakhir');
 
-        // Admin biasa dilarang membuka panel Super Admin (404 agar halaman tidak terdeteksi)
+        // Admin biasa dilarang membuka panel Super Admin & optimasi (404 agar halaman tidak terdeteksi)
         $this->get(route('superadmin.langganan.index'))->assertNotFound();
+        $this->get(route('admin.optimasi'))->assertNotFound();
 
         // 2. Kios A memilih Paket 1 Bulan (Rp 35.000) -> dapat kode unik & QRIS nominal terkunci
         $this->post(route('langganan.pilih_paket'), ['paket' => '1_bulan'])
@@ -200,6 +201,7 @@ class LanggananTest extends TestCase
         // 5. Super Admin menyetujui pembayaran Kios A -> Kios A langsung aktif 30 hari!
         $this->flushSession();
         $this->actingAs($superAdmin);
+        $this->get(route('admin.dashboard'))->assertOk()->assertSee('Optimalkan Sistem');
         $this->get(route('superadmin.langganan.index'))->assertOk()->assertSee('Kios Maju Bersama');
         $this->get(route('langganan.bukti', $tagihanA->id))->assertOk();
         $this->post(route('superadmin.langganan.setujui', $tagihanA->id))
@@ -210,11 +212,12 @@ class LanggananTest extends TestCase
         $this->assertEquals('berbayar', $kiosA->tipe_langganan);
         $this->assertEquals(30, $kiosA->sisaHariLangganan());
 
-        // 6. Kios A kini bisa masuk ke Dashboard & Kasir POS kembali, namun tetap 404 di panel Super Admin
+        // 6. Kios A kini bisa masuk ke Dashboard & Kasir POS kembali, namun tetap 404 & tidak melihat menu khusus Super Admin
         $this->flushSession();
         $this->actingAs($adminA);
-        $this->get(route('admin.dashboard'))->assertOk();
+        $this->get(route('admin.dashboard'))->assertOk()->assertDontSee('Optimalkan Sistem')->assertDontSee('SUPER ADMIN');
         $this->get(route('superadmin.langganan.index'))->assertNotFound();
+        $this->get(route('admin.optimasi'))->assertNotFound();
 
         // 7. Perpanjangan lebih awal: Kios A pilih paket 1 bulan lagi & disetujui -> sisa hari menjadi ~60 hari
         $this->post(route('langganan.pilih_paket'), ['paket' => '1_bulan'])->assertSessionHas('success');

@@ -42,8 +42,10 @@ Route::get('/dashboard', function () {
 Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Optimasi Kecepatan Sistem & Sinkronisasi Migrasi (via Web tanpa SSH)
+    // Optimasi Kecepatan Sistem & Sinkronisasi Migrasi (khusus Super Admin, via Web tanpa SSH)
     Route::get('/optimasi-sistem', function () {
+        abort_unless(auth()->user()?->isSuperAdmin(), 404);
+
         try {
             \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
             \Illuminate\Support\Facades\Artisan::call('optimize:clear');

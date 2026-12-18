@@ -45,8 +45,8 @@ class EnsureActiveAccount
                 ]);
             }
 
-            // 3. Proteksi rute Super Admin untuk non-Super Admin (kembalikan 404 agar rute tidak terlihat)
-            if (! $user->isSuperAdmin() && $request->routeIs('superadmin.*')) {
+            // 3. Proteksi rute khusus Super Admin (kembalikan 404 agar rute tidak terlihat)
+            if (! $user->isSuperAdmin() && $request->routeIs('superadmin.*', 'admin.optimasi')) {
                 abort(404);
             }
 
