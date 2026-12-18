@@ -22,7 +22,7 @@ class SuperAdminLanggananController extends Controller
      */
     protected function pastikanSuperAdmin(Request $request): void
     {
-        abort_unless($request->user()?->isSuperAdmin(), 403, 'Akses khusus Super Admin Stokify.');
+        abort_unless($request->user()?->isSuperAdmin(), 404);
     }
 
     /**

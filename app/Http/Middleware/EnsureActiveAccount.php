@@ -45,9 +45,9 @@ class EnsureActiveAccount
                 ]);
             }
 
-            // 3. Proteksi rute Super Admin untuk non-Super Admin (selalu 403)
+            // 3. Proteksi rute Super Admin untuk non-Super Admin (kembalikan 404 agar rute tidak terlihat)
             if (! $user->isSuperAdmin() && $request->routeIs('superadmin.*')) {
-                abort(403, 'Akses khusus Super Admin Stokify.');
+                abort(404);
             }
 
             // 4. Cek masa berlaku uji coba (trial) atau langganan kios (Super Admin selalu bebas)

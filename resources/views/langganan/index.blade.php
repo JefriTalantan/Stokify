@@ -153,7 +153,7 @@
                 </div>
 
                 @if ($tagihanAktif->status === 'menunggu_verifikasi')
-                    <!-- Tampilan Saat Bukti Sudah Dikirim & Sedang Dicek Super Admin -->
+                    {{-- Tampilan Saat Bukti Sudah Dikirim & Sedang Dicek Admin --}}
                     <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-6">
                         <div class="w-24 h-24 rounded-2xl overflow-hidden border border-blue-200 bg-white shrink-0 shadow-2xs">
                             <a href="{{ route('langganan.bukti', $tagihanAktif->id) }}" target="_blank" title="Lihat bukti pembayaran">

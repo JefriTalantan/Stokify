@@ -142,8 +142,8 @@ class LanggananTest extends TestCase
         $this->get(route('kasir.index'))->assertRedirect(route('langganan.index'));
         $this->get(route('langganan.index'))->assertOk()->assertSee('Masa Aktif Kios Telah Berakhir');
 
-        // Admin biasa dilarang membuka panel Super Admin
-        $this->get(route('superadmin.langganan.index'))->assertForbidden();
+        // Admin biasa dilarang membuka panel Super Admin (404 agar halaman tidak terdeteksi)
+        $this->get(route('superadmin.langganan.index'))->assertNotFound();
 
         // 2. Kios A memilih Paket 1 Bulan (Rp 35.000) -> dapat kode unik & QRIS nominal terkunci
         $this->post(route('langganan.pilih_paket'), ['paket' => '1_bulan'])
@@ -210,11 +210,11 @@ class LanggananTest extends TestCase
         $this->assertEquals('berbayar', $kiosA->tipe_langganan);
         $this->assertEquals(30, $kiosA->sisaHariLangganan());
 
-        // 6. Kios A kini bisa masuk ke Dashboard & Kasir POS kembali, namun tetap 403 di panel Super Admin
+        // 6. Kios A kini bisa masuk ke Dashboard & Kasir POS kembali, namun tetap 404 di panel Super Admin
         $this->flushSession();
         $this->actingAs($adminA);
         $this->get(route('admin.dashboard'))->assertOk();
-        $this->get(route('superadmin.langganan.index'))->assertForbidden();
+        $this->get(route('superadmin.langganan.index'))->assertNotFound();
 
         // 7. Perpanjangan lebih awal: Kios A pilih paket 1 bulan lagi & disetujui -> sisa hari menjadi ~60 hari
         $this->post(route('langganan.pilih_paket'), ['paket' => '1_bulan'])->assertSessionHas('success');
