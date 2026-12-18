@@ -681,7 +681,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 @foreach ($paketLanding as $pkt)
-                    <div class="relative bg-[#F6F7F5] rounded-3xl p-7 flex flex-col justify-between transition {{ $pkt['populer'] ? 'border-2 border-[#166534] shadow-md bg-white' : 'border border-[#E5E7EB] hover:border-[#166534]' }}">
+                    <div class="relative rounded-3xl p-7 flex flex-col justify-between transition border-2 {{ $pkt['populer'] ? 'border-[#166534] shadow-md bg-white' : 'border-[#E5E7EB] hover:border-[#166534] bg-[#F6F7F5]' }}">
                         @if ($pkt['populer'])
                             <span class="absolute -top-3 right-6 px-3 py-0.5 rounded-full bg-[#166534] text-white text-[10px] font-bold uppercase tracking-wider">
                                 Paling Hemat & Diminati
@@ -692,16 +692,18 @@
                             <div>
                                 <span class="text-xs font-bold text-[#166534] uppercase tracking-wider">{{ $pkt['label_durasi'] }}</span>
                                 <h3 class="text-xl font-black text-[#111827] mt-1">{{ $pkt['nama'] }}</h3>
-                                <p class="text-xs text-[#4B5563] mt-1">{{ $pkt['deskripsi'] }}</p>
+                                <p class="text-xs leading-5 text-[#4B5563] mt-1 md:min-h-[2.5rem]">{{ $pkt['deskripsi'] }}</p>
                             </div>
 
                             <div class="pt-3 border-t border-[#E5E7EB]">
                                 <span class="text-3xl font-black text-[#111827] tabular-nums">Rp {{ number_format($pkt['harga'], 0, ',', '.') }}</span>
-                                @if ($pkt['hemat'] && $pkt['hemat'] > 0)
-                                    <span class="block mt-1 text-xs font-bold text-[#166534]">Hemat Rp {{ number_format($pkt['hemat'], 0, ',', '.') }}</span>
-                                @else
-                                    <span class="block mt-1 text-xs text-[#6B7280]">Hanya sekitar Rp {{ number_format((int) round($pkt['harga'] / 30), 0, ',', '.') }} / hari</span>
-                                @endif
+                                <div class="mt-1.5 min-h-[1.25rem] flex items-center">
+                                    @if ($pkt['hemat'] && $pkt['hemat'] > 0)
+                                        <span class="text-xs font-bold text-[#166534]">Hemat Rp {{ number_format($pkt['hemat'], 0, ',', '.') }}</span>
+                                    @else
+                                        <span class="text-xs text-[#6B7280]">Hanya sekitar Rp {{ number_format((int) round($pkt['harga'] / 30), 0, ',', '.') }} / hari</span>
+                                    @endif
+                                </div>
                             </div>
 
                             <ul class="space-y-2 text-xs text-[#374151] pt-2">

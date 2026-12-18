@@ -329,7 +329,7 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                     @foreach ($paketList as $kode => $pkt)
-                        <div class="relative bg-white rounded-3xl p-6 flex flex-col justify-between transition shadow-xs {{ $pkt['populer'] ? 'border-2 border-[#166534] ring-4 ring-[#DCFCE7]/50' : 'border border-slate-200 hover:border-[#166534]' }}">
+                        <div class="relative bg-white rounded-3xl p-6 flex flex-col justify-between transition shadow-xs border-2 {{ $pkt['populer'] ? 'border-[#166534] ring-4 ring-[#DCFCE7]/50' : 'border-slate-200 hover:border-[#166534]' }}">
                             @if ($pkt['populer'])
                                 <span class="absolute -top-3 right-6 px-3 py-0.5 rounded-full bg-[#166534] text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
                                     Paling Diminati
@@ -340,20 +340,22 @@
                                 <div>
                                     <span class="text-xs font-bold text-[#166534] uppercase tracking-wider">{{ $pkt['label_durasi'] }}</span>
                                     <h3 class="text-xl font-black text-slate-900 mt-0.5">{{ $pkt['nama'] }}</h3>
-                                    <p class="text-xs text-slate-500 mt-1">{{ $pkt['deskripsi'] }}</p>
+                                    <p class="text-xs leading-5 text-slate-500 mt-1 md:min-h-[2.5rem]">{{ $pkt['deskripsi'] }}</p>
                                 </div>
 
-                                <div class="pt-2 border-t border-slate-100">
+                                <div class="pt-3 border-t border-slate-100">
                                     <div class="flex items-baseline gap-1">
                                         <span class="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums">Rp {{ number_format($pkt['harga'], 0, ',', '.') }}</span>
                                     </div>
-                                    @if ($pkt['hemat'] && $pkt['hemat'] > 0)
-                                        <span class="inline-block mt-1.5 px-2 py-0.5 rounded-md bg-emerald-50 text-[#166534] border border-emerald-200 text-[11px] font-bold">
-                                            Hemat Rp {{ number_format($pkt['hemat'], 0, ',', '.') }}
-                                        </span>
-                                    @else
-                                        <span class="inline-block mt-1.5 text-[11px] text-slate-400">Sekitar Rp {{ number_format((int) round($pkt['harga'] / 30), 0, ',', '.') }} / hari</span>
-                                    @endif
+                                    <div class="mt-2 min-h-[1.5rem] flex items-center">
+                                        @if ($pkt['hemat'] && $pkt['hemat'] > 0)
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 text-[#166534] border border-emerald-200 text-[11px] font-bold">
+                                                Hemat Rp {{ number_format($pkt['hemat'], 0, ',', '.') }}
+                                            </span>
+                                        @else
+                                            <span class="text-[11px] text-slate-400">Sekitar Rp {{ number_format((int) round($pkt['harga'] / 30), 0, ',', '.') }} / hari</span>
+                                        @endif
+                                    </div>
                                 </div>
 
                                 <ul class="space-y-2 text-xs text-slate-600 pt-2">

@@ -103,7 +103,7 @@ class PengaturanLangganan extends Model
                 'harga' => (int) $this->harga_6_bulan,
                 'hemat' => max(0, ((int) $this->harga_1_bulan * 6) - (int) $this->harga_6_bulan),
                 'populer' => true,
-                'deskripsi' => 'Pilihan paling diminati untuk kios yang sudah berjalan stabil.',
+                'deskripsi' => 'Pilihan tepat untuk kios yang berjalan stabil.',
             ],
             '1_tahun' => [
                 'kode' => '1_tahun',
@@ -113,7 +113,7 @@ class PengaturanLangganan extends Model
                 'harga' => (int) $this->harga_1_tahun,
                 'hemat' => max(0, ((int) $this->harga_1_bulan * 12) - (int) $this->harga_1_tahun),
                 'populer' => false,
-                'deskripsi' => 'Harga paling hemat untuk ketenangan operasional setahun penuh.',
+                'deskripsi' => 'Paling hemat untuk operasional setahun penuh.',
             ],
         ];
     }
