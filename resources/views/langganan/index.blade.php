@@ -183,10 +183,11 @@
                     </div>
                 @else
                     <!-- Tampilan Pembayaran QRIS Nominal Terkunci + Form Unggah Bukti -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-                        <!-- Kolom Kiri: Kartu QRIS & Rincian Nominal Unik -->
-                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+                        <!-- Kolom Kiri: Kartu QRIS / Rekening & Rincian Nominal Unik -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 h-full flex flex-col justify-between gap-4">
+                            <div class="space-y-4">
                             <div class="space-y-2 pb-3 border-b border-slate-200/80 text-xs">
                                 <div class="flex justify-between text-slate-600">
                                     <span>Harga {{ $tagihanAktif->nama_paket }}</span>
@@ -276,10 +277,16 @@
                                     </p>
                                 </div>
                             @endif
+                            </div>
+
+                            <div class="pt-3 border-t border-slate-200/80 text-[11px] text-slate-500 leading-relaxed">
+                                <strong>Penting:</strong> Pastikan nominal pembayaran persis hingga 3 angka terakhir agar verifikasi tidak tertunda.
+                            </div>
                         </div>
 
                         <!-- Kolom Kanan: Formulir Unggah Bukti Pembayaran -->
-                        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 h-full flex flex-col justify-between gap-4">
+                            <div class="space-y-4">
                             <div>
                                 <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#166534] text-[10px] font-bold uppercase tracking-wider mb-1">Langkah Terakhir</span>
                                 <h3 class="text-base font-bold text-slate-900">Unggah Bukti Pembayaran</h3>
@@ -316,6 +323,7 @@
                                     Kirim Bukti Pembayaran
                                 </button>
                             </form>
+                            </div>
 
                             <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
                                 <p><strong>Catatan Keamanan:</strong> Sistem memeriksa keunikan nominal dan keaslian file bukti pembayaran bersama mutasi rekening resmi Admin.</p>
