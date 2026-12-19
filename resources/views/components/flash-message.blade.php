@@ -19,7 +19,7 @@
                         {{ session('warning') }}
                     </p>
                 </div>
-                <button type="button" @click="show = false" class="p-1.5 rounded-lg text-amber-600 hover:bg-amber-100 transition" aria-label="Tutup notifikasi">
+                <button type="button" @click="show = false" class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center shrink-0 p-1.5 rounded-lg text-amber-600 hover:bg-amber-100 transition" aria-label="Tutup notifikasi">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -40,7 +40,7 @@
                         {{ session('success') ?? session('status') }}
                     </p>
                 </div>
-                <button type="button" @click="show = false" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-100 transition" aria-label="Tutup notifikasi">
+                <button type="button" @click="show = false" class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center shrink-0 p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-100 transition" aria-label="Tutup notifikasi">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -62,7 +62,7 @@
                         {{ session('error') }}
                     </p>
                 </div>
-                <button type="button" @click="show = false" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition" aria-label="Tutup notifikasi">
+                <button type="button" @click="show = false" class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center shrink-0 p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition" aria-label="Tutup notifikasi">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -91,7 +91,7 @@
                             </ul>
                         </div>
                     </div>
-                    <button type="button" @click="show = false" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition">
+                    <button type="button" @click="show = false" class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center shrink-0 p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition" aria-label="Tutup notifikasi">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                         </svg>

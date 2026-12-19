@@ -170,6 +170,45 @@ p, .text-pretty {
         border-right: 0;
     }
 
+    /* Varian: tempelkan kolom ke-2 (nama barang) bila kolom ke-1 berupa No / checkbox / Kode */
+    .table-sticky-col2-mobile th:first-child,
+    .table-sticky-col2-mobile td:first-child,
+    .table-sticky-col2-mobile thead th:first-child,
+    .table-sticky-col2-mobile tfoot th:first-child,
+    .table-sticky-col2-mobile tfoot td:first-child,
+    .table-sticky-col2-mobile tbody tr:hover td:first-child {
+        position: static;
+        box-shadow: none;
+        border-right: 0;
+        z-index: auto;
+        background-color: transparent;
+    }
+
+    .table-sticky-col2-mobile th:nth-child(2):not([colspan]),
+    .table-sticky-col2-mobile td:nth-child(2):not([colspan]) {
+        position: sticky;
+        left: 0;
+        z-index: 10;
+        background-color: #ffffff;
+        box-shadow: 4px 0 10px -4px rgba(15, 23, 42, 0.14);
+        border-right: 1px solid #e2e8f0;
+    }
+
+    .table-sticky-col2-mobile thead th:nth-child(2):not([colspan]) {
+        z-index: 15;
+        background-color: #f8fafc;
+    }
+
+    .table-sticky-col2-mobile tfoot th:nth-child(2):not([colspan]),
+    .table-sticky-col2-mobile tfoot td:nth-child(2):not([colspan]) {
+        z-index: 12;
+        background-color: #f1f5f9;
+    }
+
+    .table-sticky-col2-mobile tbody tr:hover td:nth-child(2):not([colspan]) {
+        background-color: #f8fafc;
+    }
+
     /* Sembunyikan scrollbar horizontal pada tab/chip bila digeser di HP */
     .no-scrollbar-mobile::-webkit-scrollbar {
         display: none;

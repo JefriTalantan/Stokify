@@ -200,7 +200,7 @@
             </span>
         </div>
 
-        <div class="overflow-x-auto table-sticky-mobile">
+        <div class="overflow-x-auto table-sticky-mobile table-sticky-col2-mobile">
             <table class="w-full text-left text-xs border-collapse min-w-[500px]">
                 <thead>
                     <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">

@@ -19,7 +19,7 @@
 
             <div class="flex items-center gap-2.5 shrink-0">
                 <a href="{{ route('admin.penyesuaian.index') }}" 
-                   class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition">
+                   class="min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition">
                     &larr; Riwayat Penyesuaian
                 </a>
             </div>
@@ -34,7 +34,7 @@
                            name="q" 
                            value="{{ request('q') }}" 
                            placeholder="Cari kode atau nama barang..." 
-                           class="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
+                           class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="8" />
@@ -47,7 +47,7 @@
                 <div class="lg:col-span-3">
                     <select name="kategori_id" 
                             onchange="this.form.submit()"
-                            class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition">
+                            class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition">
                         <option value="">Semua Kategori</option>
                         @foreach ($kategoriList as $kat)
                             <option value="{{ $kat->id }}" {{ request('kategori_id') == $kat->id ? 'selected' : '' }}>
@@ -73,12 +73,12 @@
                 <!-- 4. Tombol Filter & Reset -->
                 <div class="lg:col-span-2 flex items-center gap-2">
                     <button type="submit" 
-                            class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition">
+                            class="flex-1 min-h-[44px] md:min-h-0 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition">
                         Terapkan
                     </button>
                     @if (request()->hasAny(['q', 'kategori_id', 'sertakan_nonaktif']))
                         <a href="{{ route('admin.penyesuaian.opname') }}" 
-                           class="py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-xs transition">
+                           class="min-h-[44px] md:min-h-0 inline-flex items-center justify-center py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-xs transition">
                             Reset
                         </a>
                     @endif
@@ -103,7 +103,7 @@
                                value="{{ old('tanggal', date('Y-m-d')) }}" 
                                max="{{ date('Y-m-d') }}"
                                required 
-                               class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
+                               class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
                     </div>
 
                     <div>
@@ -115,7 +115,7 @@
                                name="catatan" 
                                value="{{ old('catatan') }}" 
                                placeholder="Tuliskan keterangan pelaksanaan stok opname..." 
-                               class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
+                               class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
                     </div>
                 </div>
 
@@ -130,7 +130,7 @@
             <!-- Tabel Barang Opname -->
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-6">
                 @if ($barangList->count() > 0)
-                    <div class="overflow-x-auto table-sticky-mobile">
+                    <div class="overflow-x-auto table-sticky-mobile table-sticky-col2-mobile">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr class="border-b border-slate-100 bg-slate-50/70 font-bold text-slate-500 uppercase tracking-wider text-[11px]">
@@ -154,7 +154,7 @@
                                         </td>
 
                                         <!-- Barang -->
-                                        <td class="px-4 py-3">
+                                        <td class="px-4 py-3 min-w-[150px] md:min-w-0">
                                             <div class="font-bold text-slate-900">{{ $b->nama }}</div>
                                             <div class="text-[10px] text-slate-400 font-mono">
                                                 {{ $b->kode }} &bull; {{ $b->kategori->nama ?? 'Tanpa Kategori' }}
@@ -177,7 +177,7 @@
                                                    @input="calculateDiff({{ $index }})"
                                                    placeholder="—"
                                                    min="0"
-                                                   class="w-24 text-center rounded-xl border border-slate-200 px-2 py-1.5 text-xs text-slate-900 font-bold focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
+                                                   class="w-24 min-h-[44px] md:min-h-0 text-center rounded-xl border border-slate-200 px-2 py-1.5 text-sm md:text-xs text-slate-900 font-bold focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
                                         </td>
 
                                         <!-- Selisih -->
@@ -206,7 +206,7 @@
                                                    x-model="items[{{ $index }}].alasan"
                                                    :disabled="!items[{{ $index }}].isDiff"
                                                    placeholder="Selisih stok opname"
-                                                   class="w-full rounded-xl border border-slate-200 px-3 py-1 text-xs text-slate-800 placeholder-slate-400 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition disabled:bg-slate-50 disabled:text-slate-400 disabled:border-slate-100" />
+                                                   class="min-w-[160px] md:min-w-0 w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 px-3 py-1 text-xs text-slate-800 placeholder-slate-400 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition disabled:bg-slate-50 disabled:text-slate-400 disabled:border-slate-100" />
                                         </td>
                                     </tr>
                                 @endforeach
@@ -225,7 +225,7 @@
                 <div class="flex items-center gap-6">
                     <div>
                         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Barang Berselisih:</span>
-                        <div class="text-xl font-black text-slate-900" x-text="countDiff + ' item'"></div>
+                        <div class="text-xl font-black text-slate-900" x-text="countDiff + ' barang'"></div>
                     </div>
                     <div>
                         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Selisih Unit:</span>
@@ -237,12 +237,12 @@
 
                 <div class="flex items-center gap-3">
                     <a href="{{ route('admin.penyesuaian.index') }}" 
-                       class="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs transition">
+                       class="min-h-[44px] md:min-h-0 inline-flex items-center justify-center py-2.5 px-4 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs transition">
                         Batal
                     </a>
                     <button type="submit" 
                             :disabled="countDiff === 0 || isSubmitting"
-                            class="py-2.5 px-6 rounded-xl bg-gradient-to-r from-[#166534] to-[#14532D] hover:from-[#14532D] hover:to-[#14532D] text-white font-bold text-xs shadow-md shadow-[#166534]/20 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                            class="flex-1 sm:flex-none min-h-[44px] md:min-h-0 py-2.5 px-4 sm:px-6 rounded-xl bg-gradient-to-r from-[#166534] to-[#14532D] hover:from-[#14532D] hover:to-[#14532D] text-white font-bold text-xs shadow-md shadow-[#166534]/20 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                         <span x-show="!isSubmitting">Simpan Penyesuaian Opname (<span x-text="countDiff"></span>)</span>
                         <span x-show="isSubmitting">Menyimpan...</span>
                     </button>

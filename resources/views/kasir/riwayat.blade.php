@@ -32,23 +32,24 @@
       }">
 
     <!-- Topbar Kasir -->
-    <header class="bg-white border-b border-gray-200 px-4 py-3 sticky top-0 z-30 shadow-xs">
-        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
+    <header class="bg-white border-b border-gray-200 px-3 sm:px-4 py-2.5 sm:py-3 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                 <a href="{{ route('kasir.index') }}" 
-                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 transition">
-                    <svg class="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                   class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white hover:bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 transition shrink-0"
+                   title="Kembali ke Kasir">
+                    <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
-                    <span>Kembali ke Kasir</span>
+                    <span class="hidden sm:inline">Kembali ke Kasir</span>
                 </a>
-                <span class="text-sm font-bold text-gray-900">Riwayat Transaksi Shift Kasir</span>
+                <span class="text-sm font-bold text-gray-900 truncate">Riwayat Transaksi Shift Kasir</span>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
                 <x-notification-lonceng role="kasir" />
                 @if ($shift)
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-50 border border-gray-200 text-xs">
+                    <div class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-50 border border-gray-200 text-xs">
                         <span class="w-2 h-2 rounded-full {{ $shift->status === 'berjalan' ? 'bg-emerald-500 animate-pulse' : 'bg-gray-400' }}"></span>
                         <span class="text-gray-600">Shift #{{ $shift->id }} ({{ ucfirst($shift->status) }})</span>
                     </div>
@@ -95,7 +96,7 @@
             </div>
             @if ($shift && $shift->status === 'berjalan')
                 <a href="{{ route('kasir.shift.tutup') }}" 
-                   class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-800 transition shrink-0">
+                   class="w-full sm:w-auto min-h-[44px] md:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-800 transition shrink-0">
                     <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"/>

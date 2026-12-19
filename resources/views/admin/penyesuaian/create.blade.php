@@ -19,7 +19,7 @@
 
             <div class="flex items-center gap-2.5 shrink-0">
                 <a href="{{ route('admin.penyesuaian.index') }}" 
-                   class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition">
+                   class="min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition">
                     &larr; Kembali
                 </a>
             </div>
@@ -49,7 +49,7 @@
                                    value="{{ old('tanggal', date('Y-m-d')) }}" 
                                    max="{{ date('Y-m-d') }}"
                                    required 
-                                   class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
+                                   class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
                             @error('tanggal')
                                 <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
                             @enderror
@@ -65,7 +65,7 @@
                                    name="catatan" 
                                    value="{{ old('catatan') }}" 
                                    placeholder="Tuliskan catatan atau keterangan penyesuaian..." 
-                                   class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
+                                   class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:bg-white focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
                             @error('catatan')
                                 <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
                             @enderror
@@ -88,7 +88,7 @@
 
                         <button type="button" 
                                 @click="tambahBaris()" 
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#DCFCE7]/40 text-[#166534] hover:bg-[#DCFCE7]/50 font-bold text-xs transition shrink-0">
+                                class="w-full sm:w-auto min-h-[44px] md:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#DCFCE7]/40 text-[#166534] hover:bg-[#DCFCE7]/50 font-bold text-xs transition shrink-0">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <line x1="12" y1="5" x2="12" y2="19" />
                                 <line x1="5" y1="12" x2="19" y2="12" />
@@ -119,7 +119,7 @@
                                                 x-model="row.barang_id" 
                                                 @change="onBarangChange(row)"
                                                 required
-                                                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition">
+                                                class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition">
                                             <option value="">-- Pilih Barang Toko --</option>
                                             <template x-for="b in daftarBarang" :key="b.id">
                                                 <option :value="b.id" 
@@ -146,7 +146,7 @@
                                                 x-model="row.jenis" 
                                                 @change="onJenisChange(row)"
                                                 required
-                                                class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition font-medium">
+                                                class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition font-medium">
                                             <option value="rusak">Barang Rusak</option>
                                             <option value="hilang">Barang Hilang</option>
                                             <option value="kedaluwarsa">Kedaluwarsa</option>
@@ -169,7 +169,7 @@
                                             <select :name="'items[' + index + '][arah]'" 
                                                     x-model="row.arah" 
                                                     @change="hitungBaris(row)"
-                                                    class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition font-bold"
+                                                    class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition font-bold"
                                                     :class="row.arah === 'tambah' ? 'text-emerald-700' : 'text-rose-700'">
                                                 <option value="kurang">Kurangi (-)</option>
                                                 <option value="tambah">Tambah (+)</option>
@@ -188,7 +188,7 @@
                                                @input="hitungBaris(row)"
                                                min="1" 
                                                required 
-                                               class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 font-bold focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
+                                               class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 font-bold focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
                                     </div>
 
                                     <!-- 5. Estimasi Stok Sesudah & Tombol Hapus (md:col-span-2) -->
@@ -206,7 +206,7 @@
                                         <button type="button" 
                                                 @click="hapusBaris(index)" 
                                                 x-show="items.length > 1"
-                                                class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                                                class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
                                                 title="Hapus baris">
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -223,7 +223,7 @@
                                                x-model="row.alasan" 
                                                required
                                                placeholder="Tuliskan alasan penyesuaian stok barang ini..." 
-                                               class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
+                                               class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
                                     </div>
 
                                     <div class="md:col-span-4 text-right text-xs">
@@ -252,14 +252,14 @@
                             <p class="text-[10px] text-slate-400">Total nilai modal dari barang yang berkurang</p>
                         </div>
 
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-3 w-full sm:w-auto">
                             <a href="{{ route('admin.penyesuaian.index') }}" 
-                               class="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs transition">
+                               class="min-h-[44px] md:min-h-0 inline-flex items-center justify-center py-2.5 px-4 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs transition">
                                 Batal
                             </a>
                             <button type="submit" 
                                     :disabled="isSubmitting || hasNegativeStock() || items.length === 0"
-                                    class="py-2.5 px-6 rounded-xl bg-gradient-to-r from-[#166534] to-[#14532D] hover:from-[#14532D] hover:to-[#14532D] text-white font-bold text-xs shadow-md shadow-[#166534]/20 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                                    class="flex-1 sm:flex-none min-h-[44px] md:min-h-0 py-2.5 px-4 sm:px-6 rounded-xl bg-gradient-to-r from-[#166534] to-[#14532D] hover:from-[#14532D] hover:to-[#14532D] text-white font-bold text-xs shadow-md shadow-[#166534]/20 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                                 <span x-show="!isSubmitting">Simpan Penyesuaian Stok</span>
                                 <span x-show="isSubmitting">Menyimpan...</span>
                             </button>

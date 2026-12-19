@@ -285,6 +285,7 @@
                                 Nomor Telepon / WA (Opsional)
                             </label>
                             <input type="text" 
+                                   inputmode="tel"
                                    id="no_telepon_tambah" 
                                    name="no_telepon" 
                                    placeholder="Nomor telepon atau WhatsApp supplier" 
@@ -357,6 +358,7 @@
                                 Nomor Telepon / WA (Opsional)
                             </label>
                             <input type="text" 
+                                   inputmode="tel"
                                    name="no_telepon" 
                                    x-model="editData.no_telepon" 
                                    class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />

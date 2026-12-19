@@ -294,8 +294,10 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <!-- Notifikasi Lonceng Stok Menipis -->
-                    <x-notification-lonceng role="admin" />
+                    <!-- Notifikasi Lonceng Stok Menipis (Desktop; di HP sudah ada di header atas) -->
+                    <div class="hidden lg:block">
+                        <x-notification-lonceng role="admin" />
+                    </div>
 
                     <!-- User Profile Dropdown / Badge -->
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false">

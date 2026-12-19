@@ -256,7 +256,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Rekening (Opsional)</label>
-                        <input type="text" name="nomor_rekening" value="{{ old('nomor_rekening', $pengaturan->nomor_rekening) }}"
+                        <input type="text" inputmode="numeric" name="nomor_rekening" value="{{ old('nomor_rekening', $pengaturan->nomor_rekening) }}"
                                placeholder="Nomor rekening cadangan"
                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-mono text-slate-900 focus:border-[#166534] focus:ring-1 focus:ring-[#166534]" />
                     </div>

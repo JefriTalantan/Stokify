@@ -85,12 +85,12 @@
 
         <!-- Rincian Item Penyesuaian -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h3 class="text-sm font-bold text-slate-900">Rincian Item yang Disesuaikan</h3>
-                <span class="text-xs text-slate-400">{{ $penyesuaian->detail->count() }} barang</span>
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-900">Rincian Barang yang Disesuaikan</h3>
+                <span class="text-xs text-slate-400 shrink-0">{{ $penyesuaian->detail->count() }} barang</span>
             </div>
 
-            <div class="overflow-x-auto table-sticky-mobile">
+            <div class="overflow-x-auto table-sticky-mobile table-sticky-col2-mobile">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="border-b border-slate-100 bg-slate-50/70 font-bold text-slate-500 uppercase tracking-wider text-[11px]">

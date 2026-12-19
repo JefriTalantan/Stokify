@@ -32,7 +32,7 @@
         </div>
 
         <!-- Tombol Tab Navigasi -->
-        <div class="flex items-center bg-gray-100 p-1 rounded-lg border border-gray-200 self-start sm:self-auto">
+        <div class="flex items-center bg-gray-100 p-1 rounded-lg border border-gray-200 self-start sm:self-auto max-w-full overflow-x-auto no-scrollbar-mobile">
             <a href="{{ route('admin.analisis.index', ['periode' => $periode]) }}" 
                class="px-3.5 py-1.5 rounded-md text-xs font-semibold transition bg-white text-gray-900 shadow-sm">
                 Ringkasan Performa

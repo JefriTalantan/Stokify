@@ -42,33 +42,34 @@
 <body class="min-h-full bg-[#F6F7F5] text-gray-800 antialiased font-sans flex flex-col selection:bg-[#DCFCE7] selection:text-[#166534]">
 
     <!-- Topbar Kasir Sederhana (No Print) -->
-    <header class="no-print bg-white border-b border-gray-200 px-4 py-3 sticky top-0 z-30 shadow-xs">
-        <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
+    <header class="no-print bg-white border-b border-gray-200 px-3 sm:px-4 py-2.5 sm:py-3 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-[#DCFCE7] text-[#166534] flex items-center justify-center shrink-0 shadow-xs">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </div>
-                <div>
-                    <h1 class="text-sm font-bold text-gray-900">Rekapitulasi Shift Kasir</h1>
-                    <p class="text-[11px] text-gray-500 font-medium">{{ $user->kios->nama_kios }} &bull; Shift #{{ $shift->id }}</p>
+                <div class="min-w-0">
+                    <h1 class="text-sm font-bold text-gray-900 truncate">Rekapitulasi Shift Kasir</h1>
+                    <p class="text-[11px] text-gray-500 font-medium truncate">{{ $user->kios->nama_kios }} &bull; Shift #{{ $shift->id }}</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <button type="button" 
                         onclick="window.print()" 
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 transition cursor-pointer shadow-2xs">
+                        title="Cetak Rekap"
+                        class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 transition cursor-pointer shadow-2xs">
                     <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <polyline points="6 9 6 2 18 2 18 9"/>
                         <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
                         <rect x="6" y="14" width="12" height="8"/>
                     </svg>
-                    <span>Cetak Rekap</span>
+                    <span class="hidden sm:inline">Cetak Rekap</span>
                 </button>
                 <a href="{{ route('kasir.index') }}" 
-                   class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#166534] hover:bg-[#14532D] text-xs font-bold text-white transition shadow-xs">
+                   class="min-h-[44px] md:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-xl bg-[#166534] hover:bg-[#14532D] text-xs font-bold text-white transition shadow-xs">
                     <span>Selesai</span>
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <polyline points="9 18 15 12 9 6"/>

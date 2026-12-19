@@ -137,7 +137,7 @@
 
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
                     <div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <span class="text-xs font-mono font-bold text-slate-500">{{ $tagihanAktif->nomor_tagihan }}</span>
                             @if ($tagihanAktif->status === 'menunggu_verifikasi')
                                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">Menunggu Verifikasi Admin</span>
@@ -156,7 +156,7 @@
                     @if ($tagihanAktif->status === 'menunggu_pembayaran')
                         <form method="POST" action="{{ route('langganan.batal', $tagihanAktif->id) }}" data-turbo="false">
                             @csrf
-                            <button type="submit" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 transition">
+                            <button type="submit" class="w-full sm:w-auto min-h-[44px] md:min-h-0 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 transition">
                                 Batalkan / Ganti Paket
                             </button>
                         </form>
@@ -197,12 +197,12 @@
                                     <span>Kode Unik Verifikasi</span>
                                     <span class="font-semibold text-[#166534] tabular-nums">+ Rp {{ number_format($tagihanAktif->kode_unik, 0, ',', '.') }}</span>
                                 </div>
-                                <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+                                <div class="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
                                     <span class="font-bold text-slate-800">Total Tagihan</span>
                                     <div class="flex items-center gap-2">
                                         <span class="text-xl font-black text-[#166534] tabular-nums">Rp {{ number_format($tagihanAktif->total_bayar, 0, ',', '.') }}</span>
                                         <button type="button" @click="salinAngka({{ $tagihanAktif->total_bayar }})"
-                                                class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-700 hover:bg-slate-100 transition">
+                                                class="min-h-[44px] min-w-[56px] md:min-h-0 md:min-w-0 px-3 md:px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs md:text-[10px] font-bold text-slate-700 hover:bg-slate-100 transition">
                                             <span x-text="copiedNominal ? 'Tersalin!' : 'Salin'"></span>
                                         </button>
                                     </div>
@@ -212,7 +212,7 @@
                             <!-- Area Gambar QRIS -->
                             @if ($tagihanAktif->qris_dinamis)
                                 <div class="bg-white border border-slate-200 rounded-2xl p-5 text-center space-y-3 shadow-2xs">
-                                    <div class="flex items-center justify-between text-[11px] font-bold">
+                                    <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-bold">
                                         <span class="text-slate-900 uppercase tracking-wider">{{ $pengaturan->qris_merchant_name ?: 'QRIS STOKIFY' }}</span>
                                         <span class="px-2 py-0.5 rounded bg-emerald-100 text-[#166534]">Nominal Otomatis</span>
                                     </div>
@@ -258,7 +258,7 @@
                                         <p class="font-bold text-slate-900">{{ $pengaturan->nama_bank }} — <span class="font-mono text-sm">{{ $pengaturan->nomor_rekening }}</span></p>
                                         <button type="button"
                                                 @click="salinRekening(@js($pengaturan->nomor_rekening))"
-                                                class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[10px] font-bold text-slate-700 hover:bg-slate-100 transition">
+                                                class="min-h-[44px] min-w-[56px] md:min-h-0 md:min-w-0 px-3 md:px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs md:text-[10px] font-bold text-slate-700 hover:bg-slate-100 transition">
                                             <span x-text="copiedRekening ? 'Tersalin!' : 'Salin'"></span>
                                         </button>
                                     </div>

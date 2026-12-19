@@ -39,7 +39,7 @@
         </div>
 
         <!-- Tombol Tab Navigasi -->
-        <div class="flex items-center bg-gray-100 p-1 rounded-lg border border-gray-200 self-start sm:self-auto">
+        <div class="flex items-center bg-gray-100 p-1 rounded-lg border border-gray-200 self-start sm:self-auto max-w-full overflow-x-auto no-scrollbar-mobile">
             <a href="{{ route('admin.analisis.index', ['periode' => $periode]) }}" 
                class="px-3.5 py-1.5 rounded-md text-xs font-medium transition text-gray-600 hover:text-gray-900 hover:bg-white/60">
                 Ringkasan Performa
@@ -168,7 +168,7 @@
                         </option>
                     @endforeach
                 </select>
-                <button type="submit" class="px-4 py-2 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold transition shrink-0 shadow-sm">
+                <button type="submit" class="min-h-[44px] md:min-h-0 px-4 py-2 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold transition shrink-0 shadow-sm">
                     Cari
                 </button>
             </div>
@@ -191,7 +191,7 @@
 
             <button type="submit" 
                     :disabled="selectedIds.length === 0"
-                    class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-semibold text-xs transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
+                    class="min-h-[44px] md:min-h-0 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-semibold text-xs transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
                     :class="selectedIds.length > 0 ? 'bg-[#166534] hover:bg-[#14532D] text-white' : 'bg-gray-200 text-gray-500'">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
@@ -206,7 +206,7 @@
                 $eligibleCheckIds = $items->getCollection()->where('jumlah_rekomendasi', '>', 0)->pluck('barang_id')->all();
             @endphp
 
-            <div class="overflow-x-auto table-sticky-mobile">
+            <div class="overflow-x-auto table-sticky-mobile table-sticky-col2-mobile">
                 <table class="w-full text-left text-xs border-collapse min-w-[950px]">
                     <thead>
                         <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">

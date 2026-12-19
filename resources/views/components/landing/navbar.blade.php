@@ -55,7 +55,7 @@
             <div class="lg:hidden flex items-center">
                 <button @click="mobileOpen = !mobileOpen" 
                         type="button" 
-                        class="p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition focus:outline-none"
+                        class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition focus:outline-none"
                         aria-label="Toggle navigation menu">
                     <svg x-show="!mobileOpen" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <line x1="4" y1="6" x2="20" y2="6"></line>
@@ -90,10 +90,10 @@
             <a href="#kontak" @click="mobileOpen = false" class="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-[#DCFCE7]/60 hover:text-[#166534]">Kontak</a>
         </div>
         <div class="pt-3 border-t border-gray-100 flex flex-col gap-2">
-            <a href="{{ route('login') }}" class="w-full text-center py-2.5 px-4 rounded-lg border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-50">
+            <a href="{{ route('login') }}" class="w-full min-h-[44px] inline-flex items-center justify-center text-center py-2.5 px-4 rounded-lg border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-50">
                 Masuk ke Akun
             </a>
-            <a href="{{ route('register') }}" class="w-full text-center py-2.5 px-4 rounded-lg bg-[#166534] text-xs font-bold text-white hover:bg-[#14532D] shadow-sm">
+            <a href="{{ route('register') }}" class="w-full min-h-[44px] inline-flex items-center justify-center text-center py-2.5 px-4 rounded-lg bg-[#166534] text-xs font-bold text-white hover:bg-[#14532D] shadow-sm">
                 Daftar Kios Baru
             </a>
         </div>

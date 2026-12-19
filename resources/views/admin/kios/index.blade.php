@@ -112,6 +112,7 @@
                             Nomor Telepon / WhatsApp
                         </label>
                         <input type="text" 
+                               inputmode="tel"
                                id="no_telepon" 
                                name="no_telepon" 
                                value="{{ old('no_telepon', $kios->no_telepon) }}" 

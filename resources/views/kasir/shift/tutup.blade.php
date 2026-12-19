@@ -16,31 +16,32 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full bg-[#F6F7F5] text-gray-800 antialiased font-sans flex flex-col selection:bg-[#DCFCE7] selection:text-[#166534]">
+<body class="min-h-full bg-[#F6F7F5] text-gray-800 antialiased font-sans flex flex-col selection:bg-[#DCFCE7] selection:text-[#166534]">
 
     <!-- Topbar Kasir Sederhana -->
-    <header class="bg-white border-b border-gray-200 px-4 py-3 sticky top-0 z-30 shadow-xs">
-        <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
+    <header class="bg-white border-b border-gray-200 px-3 sm:px-4 py-2.5 sm:py-3 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <div class="w-9 h-9 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                     </svg>
                 </div>
-                <div>
-                    <h1 class="text-sm font-bold text-gray-900">Penutupan Shift Kasir</h1>
-                    <p class="text-[11px] text-gray-500">{{ $user->kios->nama_kios }} &bull; {{ $user->name }}</p>
+                <div class="min-w-0">
+                    <h1 class="text-sm font-bold text-gray-900 truncate">Penutupan Shift Kasir</h1>
+                    <p class="text-[11px] text-gray-500 truncate">{{ $user->kios->nama_kios }} &bull; {{ $user->name }}</p>
                 </div>
             </div>
 
             <a href="{{ route('kasir.index') }}" 
-               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 transition">
+               title="Kembali ke Kasir"
+               class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white hover:bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 transition shrink-0">
                 <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <line x1="19" y1="12" x2="5" y2="12"></line>
                     <polyline points="12 19 5 12 12 5"></polyline>
                 </svg>
-                <span>Kembali ke Kasir</span>
+                <span class="hidden sm:inline">Kembali ke Kasir</span>
             </a>
         </div>
     </header>
@@ -137,6 +138,7 @@
                             Rp
                         </div>
                         <input type="text"
+                               inputmode="numeric"
                                id="uang_fisik_display"
                                :value="formattedUangFisik"
                                @input="onInput"

@@ -88,7 +88,7 @@
     <div class="no-print w-full max-w-md mb-5 flex flex-wrap items-center justify-between gap-2 bg-[#0F3E22]/90 p-2.5 rounded-2xl border border-[#166534] shadow-xl backdrop-blur-sm">
         <div class="flex items-center gap-1.5">
             <a href="{{ route('kasir.index') }}" 
-               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#14532D] hover:bg-[#166534] border border-[#166534] text-xs font-semibold text-[#DCFCE7] transition">
+               class="min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#14532D] hover:bg-[#166534] border border-[#166534] text-xs font-semibold text-[#DCFCE7] transition">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
@@ -96,7 +96,7 @@
             </a>
 
             <a href="{{ route('kasir.riwayat') }}" 
-               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#14532D] hover:bg-[#166534] border border-[#166534] text-xs font-semibold text-emerald-200 hover:text-white transition">
+               class="min-h-[44px] md:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#14532D] hover:bg-[#166534] border border-[#166534] text-xs font-semibold text-emerald-200 hover:text-white transition">
                 <span>Riwayat</span>
             </a>
         </div>
@@ -107,20 +107,20 @@
             <button type="button" 
                     @click="pilihUkuran('58mm')" 
                     :class="ukuran === '58mm' ? 'bg-[#DCFCE7] text-[#14532D] font-bold shadow-xs' : 'text-emerald-200 hover:text-white'"
-                    class="px-2 py-0.5 rounded-lg text-xs transition cursor-pointer">
+                    class="min-h-[36px] md:min-h-0 px-2.5 md:px-2 py-0.5 rounded-lg text-xs transition cursor-pointer">
                 58mm
             </button>
             <button type="button" 
                     @click="pilihUkuran('80mm')" 
                     :class="ukuran === '80mm' ? 'bg-[#DCFCE7] text-[#14532D] font-bold shadow-xs' : 'text-emerald-200 hover:text-white'"
-                    class="px-2 py-0.5 rounded-lg text-xs transition cursor-pointer">
+                    class="min-h-[36px] md:min-h-0 px-2.5 md:px-2 py-0.5 rounded-lg text-xs transition cursor-pointer">
                 80mm
             </button>
         </div>
 
         <button type="button" 
                 onclick="window.print()" 
-                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#DCFCE7] hover:bg-white text-[#14532D] text-xs font-black shadow-md hover:shadow-lg transition cursor-pointer">
+                class="min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#DCFCE7] hover:bg-white text-[#14532D] text-xs font-black shadow-md hover:shadow-lg transition cursor-pointer">
             <svg class="w-3.5 h-3.5 text-[#14532D]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <polyline points="6 9 6 2 18 2 18 9"></polyline>
                 <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>

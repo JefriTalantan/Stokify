@@ -161,7 +161,7 @@
     <!-- Tombol Ikon Lonceng -->
     <button type="button" 
             @click="notifOpen = !notifOpen" 
-            class="relative p-2 rounded-xl text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition focus:outline-none focus:ring-2 focus:ring-[#166534]"
+            class="relative min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center p-2 rounded-xl text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition focus:outline-none focus:ring-2 focus:ring-[#166534]"
             title="Notifikasi Masuk & Peringatan Stok"
             aria-label="Notifikasi Masuk & Peringatan Stok">
         
@@ -177,34 +177,46 @@
         </template>
     </button>
 
-    <!-- Dropdown Panel Notifikasi Masuk (Single Unified Feed 15 FIFO) -->
+    <!-- Backdrop Gelap Khusus HP (< md) -->
+    <div x-show="notifOpen"
+         x-cloak
+         x-transition.opacity
+         @click="notifOpen = false"
+         class="md:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"></div>
+
+    <!-- Panel Notifikasi Masuk (Bottom Sheet di HP, Dropdown di Laptop) -->
     <div x-show="notifOpen" 
          x-cloak 
-         x-transition:enter="transition ease-out duration-150"
-         x-transition:enter-start="opacity-0 scale-95 translate-y-1"
-         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-         x-transition:leave="transition ease-in duration-100"
-         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-         x-transition:leave-end="opacity-0 scale-95 translate-y-1"
-         class="absolute right-0 mt-2 w-84 sm:w-96 bg-white border border-gray-200 rounded-2xl shadow-2xl py-2 z-50 overflow-hidden font-sans">
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 translate-y-full md:translate-y-1 md:scale-95"
+         x-transition:enter-end="opacity-100 translate-y-0 md:scale-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100 translate-y-0 md:scale-100"
+         x-transition:leave-end="opacity-0 translate-y-full md:translate-y-1 md:scale-95"
+         class="fixed inset-x-0 bottom-0 md:inset-x-auto md:bottom-auto md:absolute md:right-0 md:mt-2 w-full md:w-96 max-h-[82vh] md:max-h-none flex flex-col bg-white border-t md:border border-gray-200 rounded-t-3xl md:rounded-2xl shadow-2xl pb-safe md:py-2 z-50 overflow-hidden font-sans">
         
-        <!-- Header Dropdown -->
-        <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-gray-50/90">
-            <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full" :class="unreadCount > 0 ? 'bg-rose-500 animate-ping' : 'bg-emerald-500'"></span>
-                <div>
-                    <h3 class="text-xs font-bold text-gray-900 leading-tight">Peringatan Stok & Notifikasi</h3>
+        <!-- Pegangan Bottom Sheet (Khusus HP) -->
+        <div class="md:hidden pt-2.5 pb-1 bg-gray-50/90 flex justify-center shrink-0">
+            <div class="w-10 h-1 rounded-full bg-gray-300"></div>
+        </div>
+
+        <!-- Header Panel -->
+        <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between gap-2 bg-gray-50/90 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="unreadCount > 0 ? 'bg-rose-500 animate-ping' : 'bg-emerald-500'"></span>
+                <div class="min-w-0">
+                    <h3 class="text-xs font-bold text-gray-900 leading-tight truncate">Peringatan Stok & Notifikasi</h3>
                     <p class="text-[10px] text-gray-500 font-medium">15 riwayat terbaru tersimpan</p>
                 </div>
             </div>
 
-            <!-- Tombol Tandai Semua Dibaca -->
-            <div>
+            <!-- Tombol Tandai Semua Dibaca & Tutup (HP) -->
+            <div class="flex items-center gap-1 shrink-0">
                 <template x-if="unreadCount > 0">
                     <button type="button"
                             @click="markAllAsRead()"
-                            class="text-[10px] font-semibold text-[#166534] hover:text-[#14532D] hover:underline bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-md transition inline-flex items-center gap-1">
-                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            class="min-h-[44px] md:min-h-0 text-[11px] md:text-[10px] font-semibold text-[#166534] hover:text-[#14532D] hover:underline bg-emerald-50 hover:bg-emerald-100 px-3 md:px-2 py-1 rounded-lg md:rounded-md transition inline-flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5 md:w-3 md:h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
                         <span>Tandai Dibaca</span>
@@ -215,11 +227,19 @@
                         Semua Terbaca
                     </span>
                 </template>
+                <button type="button"
+                        @click="notifOpen = false"
+                        class="md:hidden min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center rounded-xl text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition"
+                        aria-label="Tutup panel notifikasi">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
         </div>
 
         <!-- Daftar 15 Notifikasi Gabungan (FIFO Feed) -->
-        <div class="max-h-96 overflow-y-auto divide-y divide-gray-100">
+        <div class="flex-1 md:flex-none md:max-h-96 overflow-y-auto divide-y divide-gray-100">
             <template x-for="item in feed" :key="item.id">
                 <div @click="handleItemClick(item)"
                      :class="getItemClass(item)"

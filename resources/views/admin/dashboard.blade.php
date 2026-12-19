@@ -10,18 +10,18 @@
                 </p>
             </div>
 
-            <div class="flex items-center gap-2.5 flex-wrap">
+            <div class="grid grid-cols-2 sm:flex items-center gap-2.5 flex-wrap">
                 <a href="{{ route('admin.laporan.keuangan', ['jenis' => 'bulanan']) }}" 
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-gray-50 border border-gray-300 text-xs font-semibold text-gray-700 shadow-xs transition">
-                    <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                   class="min-h-[44px] md:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg bg-white hover:bg-gray-50 border border-gray-300 text-xs font-semibold text-gray-700 shadow-xs transition">
+                    <svg class="w-4 h-4 text-gray-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
                     <span>Laporan Bulan Ini</span>
                 </a>
 
                 <a href="{{ route('kasir.index') }}" 
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-xs transition">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                   class="min-h-[44px] md:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-xs transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                     </svg>
                     <span>Buka Layar Kasir</span>
@@ -155,25 +155,29 @@
             <!-- 1. GRAFIK BATANG ASLI: PENJUALAN 7 HARI TERAKHIR (8 KOLOM) -->
             <div class="lg:col-span-8 bg-white border border-gray-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
                 <div>
-                    <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-100">
                         <div>
                             <h2 class="text-sm font-bold text-gray-900">Penjualan 7 Hari Terakhir</h2>
                             <p class="text-xs text-gray-500 mt-0.5">Total omzet riil: Rp {{ number_format($totalOmzet7Hari, 0, ',', '.') }}</p>
                         </div>
-                        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#DCFCE7] text-[#166534]">
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#DCFCE7] text-[#166534] shrink-0">
                             Zona Asia/Jayapura
                         </span>
                     </div>
 
                     @if ($hasPenjualan7Hari)
-                        <div class="mt-6 flex items-end justify-between gap-2 sm:gap-4 h-48 pt-4 px-2">
+                        <div x-data="{ activeBar: null }" class="mt-6 flex items-end justify-between gap-2 sm:gap-4 h-48 pt-4 px-2">
                             @foreach ($penjualan7Hari as $p)
                                 @php
                                     $pct = $maxOmzet7Hari > 0 ? max(8, round(($p['omzet'] / $maxOmzet7Hari) * 100)) : 8;
+                                    $tooltipPos = $loop->first ? 'left-0 sm:left-auto' : ($loop->last ? 'right-0 sm:right-auto' : '');
                                 @endphp
-                                <div class="flex-1 flex flex-col items-center gap-2 group relative">
-                                    <!-- Tooltip hover -->
-                                    <div class="opacity-0 group-hover:opacity-100 transition absolute -top-12 z-20 bg-gray-900 text-white text-[11px] rounded-md px-2 py-1 shadow-md whitespace-nowrap pointer-events-none">
+                                <div @click="activeBar = activeBar === {{ $loop->index }} ? null : {{ $loop->index }}"
+                                     @click.outside="if (activeBar === {{ $loop->index }}) activeBar = null"
+                                     class="flex-1 flex flex-col items-center gap-2 group relative cursor-pointer">
+                                    <!-- Tooltip hover (laptop) & ketuk (HP) -->
+                                    <div :class="activeBar === {{ $loop->index }} ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'"
+                                         class="transition absolute -top-12 {{ $tooltipPos }} z-20 bg-gray-900 text-white text-[11px] rounded-md px-2 py-1 shadow-md whitespace-nowrap pointer-events-none">
                                         Rp {{ number_format($p['omzet'], 0, ',', '.') }} ({{ $p['count'] }} nota)
                                     </div>
                                     
@@ -209,7 +213,7 @@
                         </div>
 
                         <a href="{{ route('admin.kasir.create') }}" 
-                           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-xs transition" 
+                           class="min-h-[44px] md:min-h-0 shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-xs transition" 
                            title="Daftarkan Kasir Baru">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <line x1="12" y1="5" x2="12" y2="19" />
@@ -274,8 +278,8 @@
                 <!-- KARTU A: PERINGATAN STOK MENIPIS -->
                 <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
                     <div>
-                        <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-                            <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-100">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <h2 class="text-sm font-bold text-gray-900">Peringatan Stok Menipis</h2>
                                 @if ($barangMenipisCount > 0)
                                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">
@@ -287,7 +291,7 @@
                                     </span>
                                 @endif
                             </div>
-                            <a href="{{ route('admin.barang.index', ['filter_stok' => 'menipis']) }}" class="text-xs font-semibold text-[#166534] hover:underline">
+                            <a href="{{ route('admin.barang.index', ['filter_stok' => 'menipis']) }}" class="text-xs font-semibold text-[#166534] hover:underline shrink-0">
                                 Lihat Semua &rarr;
                             </a>
                         </div>
@@ -305,7 +309,7 @@
                                                 <span class="text-xs font-bold text-rose-600">{{ $b->stok }} {{ $b->satuan }}</span>
                                                 <p class="text-[10px] text-gray-400">Min: {{ $b->stok_minimum }}</p>
                                             </div>
-                                            <a href="{{ route('admin.barang-masuk.create') }}" class="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-600" title="Restok Barang">
+                                            <a href="{{ route('admin.barang-masuk.create') }}" class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-600" title="Restok Barang">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                                                 </svg>
@@ -357,12 +361,12 @@
                 <!-- KARTU B: BARANG TERLARIS 30 HARI TERAKHIR -->
                 <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
                     <div>
-                        <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-100">
                             <div>
                                 <h2 class="text-sm font-bold text-gray-900">Barang Terlaris 30 Hari Terakhir</h2>
                                 <p class="text-[11px] text-gray-500 mt-0.5">Volume penjualan tertinggi</p>
                             </div>
-                            <a href="{{ route('admin.analisis.index') }}" class="text-xs font-semibold text-[#166534] hover:underline">
+                            <a href="{{ route('admin.analisis.index') }}" class="text-xs font-semibold text-[#166534] hover:underline shrink-0">
                                 Analisis &rarr;
                             </a>
                         </div>

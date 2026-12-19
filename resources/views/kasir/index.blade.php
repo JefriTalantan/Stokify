@@ -21,17 +21,17 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 @if (! $shift)
-<body class="h-full bg-[#F6F7F5] text-gray-800 antialiased font-sans flex flex-col selection:bg-[#DCFCE7] selection:text-[#166534]">
+<body class="min-h-full bg-[#F6F7F5] text-gray-800 antialiased font-sans flex flex-col selection:bg-[#DCFCE7] selection:text-[#166534]">
 
     <!-- TOPBAR KASIR (Layar Buka Shift) -->
-    <header class="bg-white border-b border-gray-200 px-4 py-3 sticky top-0 z-30 shadow-xs">
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
+    <header class="bg-white border-b border-gray-200 px-3 sm:px-4 py-2.5 sm:py-3 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                 @if ($user->isAdmin())
                     <a href="{{ route('admin.dashboard') }}" 
-                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition shrink-0"
+                       class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition shrink-0"
                        title="Kembali ke Dashboard Admin">
-                        <svg class="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <line x1="19" y1="12" x2="5" y2="12"></line>
                             <polyline points="12 19 5 12 12 5"></polyline>
                         </svg>
@@ -40,7 +40,7 @@
                     <div class="h-6 w-px bg-gray-200 hidden sm:block shrink-0"></div>
                 @endif
 
-                <div class="w-9 h-9 rounded-lg bg-[#DCFCE7] text-[#166534] flex items-center justify-center shrink-0">
+                <div class="hidden sm:flex w-9 h-9 rounded-lg bg-[#DCFCE7] text-[#166534] items-center justify-center shrink-0">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
                         <line x1="8" y1="21" x2="16" y2="21"/>
@@ -48,25 +48,25 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold tracking-wider text-gray-900 uppercase">STOKIFY POS</span>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCFCE7] text-[#166534]">
+                    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                        <span class="text-xs font-bold tracking-wider text-gray-900 uppercase whitespace-nowrap shrink-0">STOKIFY POS</span>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCFCE7] text-[#166534] truncate">
                             {{ $kios->nama_kios }}
                         </span>
                     </div>
                     <p class="text-[11px] text-gray-500 truncate">
-                        Kasir: <strong class="text-gray-900 font-semibold">{{ $user->name }}</strong>
+                        <span class="sm:hidden">{{ $kios->nama_kios }} &bull; </span>Kasir: <strong class="text-gray-900 font-semibold">{{ $user->name }}</strong>
                     </p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
                 <x-notification-lonceng role="kasir" />
                 <form method="POST" action="{{ route('logout') }}" class="inline">
                     @csrf
                     <button type="submit" 
                             title="Keluar dari sesi"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-rose-50 border border-gray-200 hover:border-rose-200 text-xs font-semibold text-gray-600 hover:text-rose-700 transition">
+                            class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-rose-50 border border-gray-200 hover:border-rose-200 text-xs font-semibold text-gray-600 hover:text-rose-700 transition">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                             <polyline points="16 17 21 12 16 7" />
@@ -137,6 +137,7 @@
                         <div class="flex items-baseline gap-1.5">
                             <span class="text-xl font-bold text-gray-400">Rp</span>
                             <input type="text"
+                                   inputmode="numeric"
                                    id="modal_display"
                                    autocomplete="off"
                                    autofocus
@@ -159,22 +160,22 @@
                 <div>
                     <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-2">Pilihan Cepat:</span>
                     <div class="grid grid-cols-3 gap-2">
-                        <button type="button" @click="setNominal(0)" class="py-2 px-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition">
+                        <button type="button" @click="setNominal(0)" class="min-h-[44px] md:min-h-0 py-2 px-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition">
                             Rp 0
                         </button>
-                        <button type="button" @click="setNominal(50000)" class="py-2 px-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition">
+                        <button type="button" @click="setNominal(50000)" class="min-h-[44px] md:min-h-0 py-2 px-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition">
                             Rp 50 rb
                         </button>
-                        <button type="button" @click="setNominal(100000)" class="py-2 px-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition">
+                        <button type="button" @click="setNominal(100000)" class="min-h-[44px] md:min-h-0 py-2 px-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition">
                             Rp 100 rb
                         </button>
-                        <button type="button" @click="setNominal(200000)" class="py-2 px-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition">
+                        <button type="button" @click="setNominal(200000)" class="min-h-[44px] md:min-h-0 py-2 px-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition">
                             Rp 200 rb
                         </button>
-                        <button type="button" @click="setNominal(300000)" class="py-2 px-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition">
+                        <button type="button" @click="setNominal(300000)" class="min-h-[44px] md:min-h-0 py-2 px-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition">
                             Rp 300 rb
                         </button>
-                        <button type="button" @click="setNominal(500000)" class="py-2 px-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition">
+                        <button type="button" @click="setNominal(500000)" class="min-h-[44px] md:min-h-0 py-2 px-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition">
                             Rp 500 rb
                         </button>
                     </div>
@@ -196,23 +197,23 @@
 </body>
 </html>
 @else
-<body class="h-full bg-[#F6F7F5] text-gray-800 antialiased font-sans flex flex-col selection:bg-[#DCFCE7] selection:text-[#166534]"
+<body class="min-h-full lg:h-full bg-[#F6F7F5] text-gray-800 antialiased font-sans flex flex-col selection:bg-[#DCFCE7] selection:text-[#166534]"
       x-data="kasirPos()"
       x-init="initPos()"
       @keydown.window.f2.prevent="focusSearch()"
       @keydown.window.f9.prevent="focusBayar()">
 
     <!-- TOPBAR KASIR (Tema Terang Seragam) -->
-    <header class="bg-white border-b border-gray-200 px-4 py-3 sticky top-0 z-30 shadow-xs">
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+    <header class="bg-white border-b border-gray-200 px-3 sm:px-4 py-2.5 sm:py-3 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
             
             <!-- Info Kios & Logo -->
-            <div class="flex items-center gap-3 min-w-0">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                 @if ($user->isAdmin())
                     <a href="{{ route('admin.dashboard') }}" 
-                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition shrink-0"
+                       class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 transition shrink-0"
                        title="Kembali ke Dashboard Admin">
-                        <svg class="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <line x1="19" y1="12" x2="5" y2="12"></line>
                             <polyline points="12 19 5 12 12 5"></polyline>
                         </svg>
@@ -221,7 +222,7 @@
                     <div class="h-6 w-px bg-gray-200 hidden sm:block shrink-0"></div>
                 @endif
 
-                <div class="w-9 h-9 rounded-lg bg-[#DCFCE7] text-[#166534] flex items-center justify-center shrink-0">
+                <div class="hidden sm:flex w-9 h-9 rounded-lg bg-[#DCFCE7] text-[#166534] items-center justify-center shrink-0">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
                         <line x1="8" y1="21" x2="16" y2="21"/>
@@ -229,26 +230,26 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold tracking-wider text-gray-900 uppercase">STOKIFY POS</span>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCFCE7] text-[#166534]">
+                    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                        <span class="text-xs font-bold tracking-wider text-gray-900 uppercase whitespace-nowrap shrink-0">STOKIFY POS</span>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCFCE7] text-[#166534] truncate">
                             {{ $kios->nama_kios }}
                         </span>
                     </div>
                     <p class="text-[11px] text-gray-500 truncate">
-                        Kasir: <strong class="text-gray-900 font-semibold">{{ $user->name }}</strong>
+                        <span class="sm:hidden">{{ $kios->nama_kios }} &bull; </span><span class="hidden sm:inline">Kasir: </span><strong class="text-gray-900 font-semibold">{{ $user->name }}</strong>
                     </p>
                 </div>
             </div>
 
             <!-- Navigasi Kasir & Aksi (Disederhanakan & Rapi) -->
-            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                 <!-- Notifikasi Lonceng Stok Menipis -->
                 <x-notification-lonceng role="kasir" />
 
-                <!-- Indikator Shift Berjalan & Akses Riwayat -->
+                <!-- Indikator Shift Berjalan & Akses Riwayat (di HP tersedia di menu profil) -->
                 <a href="{{ route('kasir.riwayat') }}" 
-                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs text-gray-700 transition"
+                   class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs text-gray-700 transition"
                    title="Lihat Riwayat Shift Kasir">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span class="text-[11px]">Shift: <strong>{{ \Carbon\Carbon::parse($shift->waktu_buka)->timezone('Asia/Jayapura')->format('H:i') }}</strong></span>
@@ -257,19 +258,20 @@
                 <!-- Tombol Tutup Shift -->
                 <a href="{{ route('kasir.shift.tutup') }}" 
                    @click="if (cart && cart.length > 0) { if (!confirm('Keranjang belanja masih memiliki ' + cart.length + ' barang yang belum disimpan. Yakin ingin menutup shift?')) { $event.preventDefault(); } }"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-800 transition shadow-xs">
-                    <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                   class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-800 transition shadow-xs"
+                   title="Tutup Shift Kasir">
+                    <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                     </svg>
-                    <span>Tutup Shift</span>
+                    <span class="hidden sm:inline">Tutup Shift</span>
                 </a>
 
                 <!-- Menu Pengguna Ringkas (Dropdown) -->
                 <div class="relative" x-data="{ userMenuOpen: false }" @click.outside="userMenuOpen = false">
                     <button type="button" 
                             @click="userMenuOpen = !userMenuOpen" 
-                            class="flex items-center gap-1 p-1.5 rounded-lg hover:bg-gray-100 border border-gray-200 text-gray-700 transition"
+                            class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center gap-1 p-1.5 rounded-lg hover:bg-gray-100 border border-gray-200 text-gray-700 transition"
                             title="Menu Kasir">
                         <div class="w-6 h-6 rounded-md bg-[#DCFCE7] text-[#166534] font-bold text-xs flex items-center justify-center">
                             {{ strtoupper(substr($user->name, 0, 1)) }}
@@ -285,7 +287,11 @@
                          class="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5 z-50">
                         <div class="px-3.5 py-2 border-b border-gray-100">
                             <p class="text-xs font-bold text-gray-900 truncate">{{ $user->name }}</p>
-                            <p class="text-[10px] text-gray-500 capitalize">{{ $user->role }} &bull; {{ $kios->nama_kios }}</p>
+                            <p class="text-[10px] text-gray-500 capitalize truncate">{{ $user->role }} &bull; {{ $kios->nama_kios }}</p>
+                            <p class="md:hidden text-[10px] text-emerald-700 font-semibold mt-0.5 flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                <span>Shift aktif: {{ \Carbon\Carbon::parse($shift->waktu_buka)->timezone('Asia/Jayapura')->format('H:i') }}</span>
+                            </p>
                         </div>
 
                         <a href="{{ route('kasir.riwayat') }}" class="flex items-center gap-2 px-3.5 py-2 text-xs text-gray-700 hover:bg-gray-50 transition">
@@ -329,7 +335,7 @@
     </header>
 
     <!-- AREA KASIR UTAMA (2 KOLOM DESKTOP, 1 KOLOM MOBILE) -->
-    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 flex flex-col min-h-0 overflow-hidden">
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 pb-24 sm:p-5 sm:pb-24 lg:pb-5 flex flex-col min-h-0 lg:overflow-hidden">
         
         <!-- Notifikasi Error Alert Server -->
         <div x-show="errorMessage" 
@@ -368,12 +374,12 @@
                                x-model="searchQuery"
                                @input.debounce.250ms="cariProduk()"
                                @keydown.enter.prevent="handleEnterSearch()"
-                               placeholder="Cari nama barang atau scan kode barcode... (F2)"
+                               placeholder="Cari nama barang atau scan barcode..."
                                autocomplete="off"
-                               class="w-full bg-gray-50 border border-gray-200 rounded-lg pl-10 pr-20 py-2.5 text-xs sm:text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
+                               class="w-full min-h-[44px] md:min-h-0 bg-gray-50 border border-gray-200 rounded-lg pl-10 pr-8 sm:pr-20 py-2.5 text-sm sm:text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
                         
                         <div class="absolute inset-y-0 right-0 pr-3 flex items-center gap-1.5 text-[10px] text-gray-400">
-                            <span class="bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded border border-gray-200 font-mono">F2</span>
+                            <span class="hidden sm:inline bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded border border-gray-200 font-mono">F2</span>
                             <span x-show="loadingSearch" class="animate-spin text-[#166534]">&#9696;</span>
                         </div>
                     </div>
@@ -381,7 +387,7 @@
                     <!-- Tombol Buka Kamera Scanner Barcode -->
                     <button type="button" 
                             @click="openCameraScanner()" 
-                            class="px-3 py-2.5 bg-[#DCFCE7] hover:bg-[#bbf7d0] text-[#166534] border border-[#86EFAC]/60 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shrink-0 shadow-xs"
+                            class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 px-3 py-2.5 bg-[#DCFCE7] hover:bg-[#bbf7d0] text-[#166534] border border-[#86EFAC]/60 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition shrink-0 shadow-xs"
                             title="Scan Barcode Menggunakan Kamera HP / Laptop">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -392,13 +398,13 @@
                 </div>
 
                 <!-- Petunjuk Pemindai Barcode -->
-                <div class="flex items-center justify-between text-[11px] text-gray-500 mb-2 px-1">
-                    <span>Klik barang atau scan barcode untuk menambahkan ke keranjang</span>
-                    <span x-text="`${itemsList.length} barang ditemukan`"></span>
+                <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-gray-500 mb-2 px-1">
+                    <span>Ketuk barang atau scan barcode untuk masuk keranjang</span>
+                    <span class="shrink-0" x-text="`${itemsList.length} barang ditemukan`"></span>
                 </div>
 
                 <!-- Grid Kartu Barang (Touch Friendly & Responsif) -->
-                <div class="flex-1 overflow-y-auto pr-1 space-y-2 min-h-[260px] sm:min-h-0">
+                <div class="flex-1 lg:overflow-y-auto lg:pr-1 space-y-2">
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                         <template x-for="item in itemsList" :key="item.id">
                             <button type="button"
@@ -447,11 +453,11 @@
             <!-- ============================================================== -->
             <!-- KOLOM KANAN (lg:col-span-5): KERANJANG & PEMBAYARAN TUNAI      -->
             <!-- ============================================================== -->
-            <div class="lg:col-span-5 flex flex-col min-h-0 bg-white border border-gray-200 rounded-xl p-4 shadow-sm overflow-hidden"
-                 :class="{ 'fixed inset-x-0 bottom-0 top-16 z-40 bg-white p-4 lg:static lg:inset-auto': mobileCartOpen }">
+            <div class="lg:col-span-5 flex-col min-h-0 bg-white border border-gray-200 lg:rounded-xl p-4 shadow-sm lg:overflow-hidden"
+                 :class="mobileCartOpen ? 'fixed inset-0 z-40 flex pb-safe overflow-y-auto lg:static lg:inset-auto lg:z-auto lg:overflow-hidden' : 'hidden lg:flex'">
                 
                 <!-- Header Keranjang -->
-                <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                <div class="flex items-center justify-between pb-3 border-b border-gray-100 shrink-0">
                     <div class="flex items-center gap-2">
                         <div class="w-6 h-6 rounded-lg bg-[#DCFCE7] text-[#166534] flex items-center justify-center text-xs font-bold">
                             <span x-text="totalJumlahItem"></span>
@@ -463,26 +469,26 @@
                         <button type="button"
                                 @click="kosongkanKeranjang()"
                                 x-show="cart.length > 0"
-                                class="text-[11px] text-rose-600 hover:text-rose-800 hover:underline transition">
+                                class="min-h-[44px] lg:min-h-0 px-2 lg:px-0 inline-flex items-center text-[11px] text-rose-600 hover:text-rose-800 hover:underline transition">
                             Kosongkan
                         </button>
                         
                         <!-- Mobile Close Drawer Button -->
                         <button type="button" 
                                 @click="mobileCartOpen = false" 
-                                class="lg:hidden text-gray-500 hover:text-gray-900 p-1">
+                                class="lg:hidden min-h-[44px] px-3 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 inline-flex items-center justify-center transition">
                             &times; Tutup
                         </button>
                     </div>
                 </div>
 
                 <!-- Daftar Rincian Keranjang (Scrollable) -->
-                <div class="flex-1 overflow-y-auto py-2 space-y-2 min-h-[160px] max-h-[220px] sm:max-h-none">
+                <div class="lg:flex-1 lg:overflow-y-auto py-2 space-y-2 max-h-[38vh] overflow-y-auto lg:max-h-none">
                     <template x-for="(c, idx) in cart" :key="c.id">
-                        <div class="p-2.5 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-between gap-2">
+                        <div class="p-2.5 rounded-lg bg-gray-50 border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div class="min-w-0 flex-1">
                                 <h4 class="text-xs font-bold text-gray-900 truncate" x-text="c.nama"></h4>
-                                <div class="flex items-center gap-2 text-[10px] text-gray-500 mt-0.5">
+                                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] text-gray-500 mt-0.5">
                                     <span x-text="formatRupiah(c.harga_jual)"></span>
                                     <span>&times;</span>
                                     <span class="text-gray-700 font-semibold" x-text="`${c.jumlah} ${c.satuan}`"></span>
@@ -492,29 +498,30 @@
                             </div>
 
                             <!-- Kontrol Kuantitas Kapsul Bersih (Minus, Input Angka, Plus, Hapus) -->
-                            <div class="flex items-center gap-1.5 shrink-0">
+                            <div class="flex items-center justify-end gap-1.5 shrink-0">
                                 <div class="inline-flex items-center rounded-lg border border-gray-200 bg-white overflow-hidden shadow-2xs">
                                     <button type="button" 
                                             @click="kurangiItem(idx)"
-                                            class="w-7 h-7 flex items-center justify-center text-gray-600 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 font-bold text-sm transition"
+                                            class="w-11 h-11 md:w-7 md:h-7 flex items-center justify-center text-gray-600 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 font-bold text-base md:text-sm transition"
                                             title="Kurangi 1">
                                         &minus;
                                     </button>
                                     
                                     <input type="number" 
+                                           inputmode="numeric"
                                            min="1" 
                                            :max="c.stok_tersedia"
                                            x-model.number="c.jumlah"
                                            @change="validasiJumlah(idx)"
                                            @blur="validasiJumlah(idx)"
-                                           class="no-spinner w-11 h-7 text-center p-0 text-xs font-bold text-gray-900 border-x border-y-0 border-gray-200 focus:ring-0 focus:border-[#166534] focus:bg-emerald-50/30 select-all" 
+                                           class="no-spinner w-12 md:w-11 h-11 md:h-7 text-center p-0 text-sm md:text-xs font-bold text-gray-900 border-x border-y-0 border-gray-200 focus:ring-0 focus:border-[#166534] focus:bg-emerald-50/30 select-all" 
                                            title="Ketik jumlah langsung" />
 
                                     <button type="button" 
                                             @click="tambahItem(idx)"
                                             :disabled="c.jumlah >= c.stok_tersedia"
                                             :class="c.jumlah >= c.stok_tersedia ? 'opacity-30 cursor-not-allowed text-gray-300' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200'"
-                                            class="w-7 h-7 flex items-center justify-center font-bold text-sm transition"
+                                            class="w-11 h-11 md:w-7 md:h-7 flex items-center justify-center font-bold text-base md:text-sm transition"
                                             title="Tambah 1">
                                         &#43;
                                     </button>
@@ -522,7 +529,7 @@
 
                                 <button type="button" 
                                         @click="hapusItem(idx)"
-                                        class="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition"
+                                        class="w-11 h-11 md:w-auto md:h-auto inline-flex items-center justify-center p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition"
                                         title="Hapus dari keranjang">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -558,7 +565,7 @@
                             <button type="button"
                                     @click="setMetodeBayar('tunai')"
                                     :class="metodeBayar === 'tunai' ? 'bg-[#166534] text-white border-[#166534] shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                                    class="py-2 px-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-2 transition">
+                                    class="min-h-[44px] md:min-h-0 py-2 px-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-2 transition">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <rect x="2" y="6" width="20" height="12" rx="2" />
                                     <circle cx="12" cy="12" r="2" />
@@ -570,7 +577,7 @@
                             <button type="button"
                                     @click="setMetodeBayar('qris')"
                                     :class="metodeBayar === 'qris' ? 'bg-purple-700 text-white border-purple-700 shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                                    class="py-2 px-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-2 transition">
+                                    class="min-h-[44px] md:min-h-0 py-2 px-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-2 transition">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <rect x="3" y="3" width="7" height="7" />
                                     <rect x="14" y="3" width="7" height="7" />
@@ -588,52 +595,53 @@
                             <!-- Input Uang Diterima & Tombol Cepat -->
                             <div>
                                 <div class="flex items-center justify-between text-xs mb-1">
-                                    <label class="font-bold text-gray-700">Uang Diterima (F9)</label>
-                                    <span class="text-[10px] text-gray-400 font-mono">Tekan F9 untuk fokus</span>
+                                    <label class="font-bold text-gray-700">Uang Diterima <span class="hidden sm:inline">(F9)</span></label>
+                                    <span class="hidden sm:inline text-[10px] text-gray-400 font-mono">Tekan F9 untuk fokus</span>
                                 </div>
 
                                 <div class="relative">
                                     <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-bold text-gray-400">Rp</span>
                                     <input type="text"
+                                           inputmode="numeric"
                                            x-ref="cashInput"
                                            x-model="uangDiterimaDisplay"
                                            @input="handleUangInput($event)"
                                            @keydown.enter.prevent="submitBayar()"
                                            placeholder="0"
                                            autocomplete="off"
-                                           class="w-full bg-white border border-gray-200 rounded-lg pl-9 pr-3 py-2 text-base font-bold text-gray-900 focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534] tabular-nums" />
+                                           class="w-full min-h-[44px] md:min-h-0 bg-white border border-gray-200 rounded-lg pl-9 pr-3 py-2 text-base font-bold text-gray-900 focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534] tabular-nums" />
                                 </div>
 
                                 <!-- Tombol Cepat Pecahan Uang -->
-                                <div class="flex flex-wrap gap-1.5 mt-2">
+                                <div class="flex flex-wrap gap-2 md:gap-1.5 mt-2">
                                     <button type="button" 
                                             @click="setUangPas()"
-                                            class="px-2.5 py-1 rounded-lg bg-[#DCFCE7] hover:bg-[#bbf7d0] text-[10px] font-bold text-[#166534] border border-[#86EFAC]/60 transition">
+                                            class="min-h-[44px] md:min-h-0 px-3 md:px-2.5 py-1.5 md:py-1 rounded-lg bg-[#DCFCE7] hover:bg-[#bbf7d0] text-xs md:text-[10px] font-bold text-[#166534] border border-[#86EFAC]/60 transition">
                                         Uang Pas
                                     </button>
                                     <button type="button" 
                                             @click="tambahUangNominal(5000)"
-                                            class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-[10px] font-medium text-gray-700 border border-gray-200 transition">
+                                            class="min-h-[44px] md:min-h-0 px-3 md:px-2 py-1.5 md:py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs md:text-[10px] font-medium text-gray-700 border border-gray-200 transition">
                                         +5k
                                     </button>
                                     <button type="button" 
                                             @click="tambahUangNominal(10000)"
-                                            class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-[10px] font-medium text-gray-700 border border-gray-200 transition">
+                                            class="min-h-[44px] md:min-h-0 px-3 md:px-2 py-1.5 md:py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs md:text-[10px] font-medium text-gray-700 border border-gray-200 transition">
                                         +10k
                                     </button>
                                     <button type="button" 
                                             @click="tambahUangNominal(20000)"
-                                            class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-[10px] font-medium text-gray-700 border border-gray-200 transition">
+                                            class="min-h-[44px] md:min-h-0 px-3 md:px-2 py-1.5 md:py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs md:text-[10px] font-medium text-gray-700 border border-gray-200 transition">
                                         +20k
                                     </button>
                                     <button type="button" 
                                             @click="tambahUangNominal(50000)"
-                                            class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-[10px] font-medium text-gray-700 border border-gray-200 transition">
+                                            class="min-h-[44px] md:min-h-0 px-3 md:px-2 py-1.5 md:py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs md:text-[10px] font-medium text-gray-700 border border-gray-200 transition">
                                         +50k
                                     </button>
                                     <button type="button" 
                                             @click="tambahUangNominal(100000)"
-                                            class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-[10px] font-medium text-gray-700 border border-gray-200 transition">
+                                            class="min-h-[44px] md:min-h-0 px-3 md:px-2 py-1.5 md:py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs md:text-[10px] font-medium text-gray-700 border border-gray-200 transition">
                                         +100k
                                     </button>
                                 </div>
@@ -756,17 +764,17 @@
     </main>
 
     <!-- MOBILE STICKY BOTTOM BAR (Tampil hanya di layar kecil < lg) -->
-    <div class="lg:hidden bg-white border-t border-gray-200 p-3 sticky bottom-0 z-20 flex items-center justify-between shadow-lg">
-        <div>
-            <span class="text-[10px] text-gray-500 block">Total (<span x-text="totalJumlahItem"></span> item):</span>
-            <span class="text-base font-bold text-gray-900 tabular-nums" x-text="formatRupiah(totalBelanja)"></span>
+    <div x-show="!mobileCartOpen" class="lg:hidden fixed inset-x-0 bottom-0 z-20 bg-white border-t border-gray-200 px-3 pt-3 pb-safe flex items-center justify-between gap-3 shadow-lg">
+        <div class="min-w-0">
+            <span class="text-[11px] text-gray-500 block">Total (<span x-text="totalJumlahItem"></span> barang)</span>
+            <span class="text-base font-bold text-gray-900 tabular-nums truncate block" x-text="formatRupiah(totalBelanja)"></span>
         </div>
         <button type="button"
                 @click="mobileCartOpen = !mobileCartOpen"
-                class="px-4 py-2 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white font-bold text-xs flex items-center gap-2 shadow-sm">
-            <span x-text="mobileCartOpen ? 'Tutup Keranjang' : 'Buka Keranjang'"></span>
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                class="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532D] text-white font-bold text-xs flex items-center gap-2 shadow-sm shrink-0">
+            <span>Buka Keranjang</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
             </svg>
         </button>
     </div>
@@ -776,7 +784,7 @@
          x-cloak 
          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
         
-        <div @click.outside="transaksiBaru()" 
+        <div @click.outside="transaksiBaru(); mobileCartOpen = false" 
              class="w-full max-w-md bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-xl text-center space-y-5 animate-in fade-in zoom-in duration-200">
             
             <!-- Icon Checkmark -->
@@ -818,7 +826,7 @@
             <div class="grid grid-cols-2 gap-3 pt-2">
                 <a :href="lastSuccessData?.struk_url" 
                    target="_blank"
-                   class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-white hover:bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 transition">
+                   class="inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 py-2.5 rounded-lg bg-white hover:bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 transition">
                     <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <polyline points="6 9 6 2 18 2 18 9"></polyline>
                         <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
@@ -828,8 +836,8 @@
                 </a>
 
                 <button type="button" 
-                        @click="transaksiBaru()"
-                        class="py-2.5 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white text-xs font-bold transition shadow-xs">
+                        @click="transaksiBaru(); mobileCartOpen = false"
+                        class="min-h-[44px] md:min-h-0 py-2.5 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white text-xs font-bold transition shadow-xs">
                     Transaksi Baru &rarr;
                 </button>
             </div>
