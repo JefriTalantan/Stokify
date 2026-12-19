@@ -158,6 +158,8 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
     Route::prefix('kios')->name('kios.')->group(function () {
         Route::get('/', [KiosController::class, 'index'])->name('index');
         Route::put('/', [KiosController::class, 'update'])->name('update');
+        Route::post('/qris', [KiosController::class, 'updateQris'])->name('qris.update');
+        Route::delete('/qris', [KiosController::class, 'destroyQris'])->name('qris.destroy');
     });
 
     // Penampil Log Aktivitas Kios (Tahap 11, hanya baca)
@@ -167,6 +169,7 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
 // Kasir POS Routes (dapat diakses role kasir maupun admin)
 Route::middleware(['auth', 'active'])->prefix('kasir')->name('kasir.')->group(function () {
     Route::get('/', [KasirController::class, 'index'])->name('index');
+    Route::get('/qris-image', [KasirController::class, 'gambarQrisKios'])->name('qris_image');
     Route::get('/barang/cari', [KasirController::class, 'cariBarang'])->middleware('throttle:kasir.barang.cari')->name('barang.cari');
     Route::post('/penjualan', [KasirController::class, 'store'])->middleware('throttle:kasir.penjualan.store')->name('penjualan.store');
     Route::get('/penjualan/{penjualan}/struk', [KasirController::class, 'struk'])->name('penjualan.struk');

@@ -26,6 +26,9 @@ class Kios extends Model
         'nama_kios',
         'alamat',
         'no_telepon',
+        'qris_payload',
+        'qris_merchant_name',
+        'qris_image_path',
         'status',
         'lead_time_hari',
         'hari_pengaman',
@@ -47,6 +50,22 @@ class Kios extends Model
         'margin_tipis_persen' => 'integer',
         'langganan_berakhir_pada' => 'datetime',
     ];
+
+    /**
+     * Cek apakah kios sudah mengunggah QRIS (payload dinamis maupun gambar statis).
+     */
+    public function hasQris(): bool
+    {
+        return filled($this->qris_payload) || filled($this->qris_image_path);
+    }
+
+    /**
+     * Cek apakah kios memiliki payload QRIS EMVCo untuk nominal terkunci otomatis.
+     */
+    public function hasQrisDinamis(): bool
+    {
+        return filled($this->qris_payload);
+    }
 
     /**
      * Relasi ke model User (satu kios memiliki banyak user/petugas).

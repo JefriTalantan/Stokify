@@ -41,6 +41,21 @@ class StorePenjualanRequest extends FormRequest
     }
 
     /**
+     * Validasi tambahan: cegah transaksi QRIS bila kios belum mengunggah QRIS.
+     */
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            if ($this->input('metode_bayar') === 'qris' && ! $this->user()?->kios?->hasQris()) {
+                $validator->errors()->add(
+                    'metode_bayar',
+                    'QRIS kios belum diatur. Silakan minta Admin mengunggah QRIS di menu Profil Kios terlebih dahulu.'
+                );
+            }
+        });
+    }
+
+    /**
      * Pesan validasi kustom dalam Bahasa Indonesia.
      */
     public function messages(): array

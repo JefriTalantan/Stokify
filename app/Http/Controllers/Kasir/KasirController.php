@@ -13,8 +13,10 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class KasirController extends Controller
 {
@@ -28,6 +30,22 @@ class KasirController extends Controller
         $shift = $user->shiftBerjalan();
 
         return view('kasir.index', compact('user', 'kios', 'shift'));
+    }
+
+    /**
+     * Tampilkan gambar QRIS privat milik kios pengguna yang sedang login.
+     */
+    public function gambarQrisKios(Request $request): Response
+    {
+        $kios = $request->user()?->kios;
+
+        if (! $kios || ! $kios->qris_image_path || ! Storage::disk('local')->exists($kios->qris_image_path)) {
+            abort(404);
+        }
+
+        return Storage::disk('local')->response($kios->qris_image_path, null, [
+            'Cache-Control' => 'private, no-cache',
+        ]);
     }
 
     /**

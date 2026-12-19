@@ -15,8 +15,9 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700|poppins:500,600,700,800&display=swap" rel="stylesheet" />
 
-    <!-- Pustaka Barcode Scanner Kamera -->
+    <!-- Pustaka Barcode Scanner Kamera & Generator QRIS -->
     <script src="{{ asset('vendor/html5-qrcode/html5-qrcode.min.js') }}"></script>
+    <script src="{{ asset('vendor/qrcode/qrcode.min.js') }}"></script>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -683,61 +684,100 @@
                     <!-- KONTEN: JIKA METODE QRIS -->
                     <template x-if="metodeBayar === 'qris'">
                         <div class="space-y-3">
-                            <div class="p-3.5 rounded-xl bg-purple-50/80 border border-purple-200 text-purple-950">
-                                <div class="flex items-center justify-between pb-2 mb-2 border-b border-purple-200/60">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="w-2 h-2 rounded-full bg-purple-600 animate-pulse"></span>
-                                        <span class="text-xs font-bold uppercase tracking-wider text-purple-800">QRIS Pembayaran</span>
-                                    </div>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-200 text-purple-800">Siap Scan</span>
-                                </div>
-
-                                <div class="text-center py-2">
-                                    <div class="inline-block p-2 bg-white rounded-xl shadow-xs border border-purple-100 mb-2">
-                                        <!-- Visual QRIS -->
-                                        <svg class="w-28 h-28 mx-auto text-gray-900" viewBox="0 0 100 100" fill="currentColor">
-                                            <rect x="5" y="5" width="30" height="30" rx="3" fill="#1e1e24" />
-                                            <rect x="10" y="10" width="20" height="20" fill="white" />
-                                            <rect x="15" y="15" width="10" height="10" fill="#7e22ce" />
-                                            <rect x="65" y="5" width="30" height="30" rx="3" fill="#1e1e24" />
-                                            <rect x="70" y="10" width="20" height="20" fill="white" />
-                                            <rect x="75" y="15" width="10" height="10" fill="#7e22ce" />
-                                            <rect x="5" y="65" width="30" height="30" rx="3" fill="#1e1e24" />
-                                            <rect x="10" y="70" width="20" height="20" fill="white" />
-                                            <rect x="15" y="75" width="10" height="10" fill="#7e22ce" />
-                                            <rect x="42" y="12" width="6" height="6" fill="#1e1e24"/>
-                                            <rect x="52" y="12" width="6" height="6" fill="#1e1e24"/>
-                                            <rect x="42" y="24" width="16" height="6" fill="#1e1e24"/>
-                                            <rect x="12" y="42" width="6" height="16" fill="#1e1e24"/>
-                                            <rect x="24" y="42" width="6" height="8" fill="#1e1e24"/>
-                                            <rect x="42" y="42" width="16" height="16" rx="2" fill="#7e22ce"/>
-                                            <rect x="65" y="42" width="8" height="6" fill="#1e1e24"/>
-                                            <rect x="78" y="42" width="14" height="6" fill="#1e1e24"/>
-                                            <rect x="65" y="54" width="20" height="6" fill="#1e1e24"/>
-                                            <rect x="42" y="65" width="6" height="14" fill="#1e1e24"/>
-                                            <rect x="54" y="72" width="10" height="8" fill="#1e1e24"/>
-                                            <rect x="70" y="68" width="16" height="6" fill="#1e1e24"/>
-                                            <rect x="75" y="80" width="14" height="12" fill="#1e1e24"/>
-                                            <rect x="42" y="84" width="24" height="8" fill="#1e1e24"/>
+                            @if (! $kios->hasQris())
+                                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-center space-y-2.5">
+                                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 mx-auto flex items-center justify-center">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="3" width="7" height="7" />
+                                            <rect x="14" y="3" width="7" height="7" />
+                                            <rect x="14" y="14" width="7" height="7" />
+                                            <rect x="3" y="14" width="7" height="7" />
                                         </svg>
-                                        <span class="block text-[8px] font-bold text-gray-500 mt-1 uppercase tracking-wider">QRIS STANDAR NASIONAL</span>
                                     </div>
-                                    <div class="text-xs font-semibold text-purple-950">Arahkan pembeli scan QRIS di layar</div>
-                                    <div class="text-[10px] text-purple-600 mt-0.5">BCA, Mandiri, BRI, GoPay, OVO, ShopeePay, DANA, LinkAja</div>
+                                    <div>
+                                        <p class="text-xs font-bold text-amber-950">QRIS Kios Belum Diatur</p>
+                                        <p class="text-[11px] text-amber-800/90 mt-0.5 leading-relaxed">
+                                            @if ($user->isAdmin())
+                                                Unggah gambar QRIS rekening kios Anda terlebih dahulu agar pembeli dapat membayar langsung ke rekening Anda.
+                                            @else
+                                                Minta Admin atau Pemilik Kios untuk mengunggah gambar QRIS di menu <strong>Profil Kios</strong>.
+                                            @endif
+                                        </p>
+                                    </div>
+                                    @if ($user->isAdmin())
+                                        <a href="{{ route('admin.kios.index') }}#qris-kios"
+                                           class="inline-flex items-center justify-center gap-1.5 w-full min-h-[44px] md:min-h-0 px-3.5 py-2 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white text-xs font-bold transition shadow-xs">
+                                            <span>Atur QRIS di Profil Kios</span>
+                                            <span>&rarr;</span>
+                                        </a>
+                                    @endif
+                                </div>
+                            @else
+                                <div class="p-3.5 rounded-xl bg-purple-50/80 border border-purple-200 text-purple-950">
+                                    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 mb-2 border-b border-purple-200/60">
+                                        <div class="flex items-center gap-1.5 min-w-0">
+                                            <span class="w-2 h-2 rounded-full bg-purple-600 animate-pulse shrink-0"></span>
+                                            <span class="text-xs font-bold uppercase tracking-wider text-purple-800 truncate">
+                                                {{ $kios->qris_merchant_name ?: $kios->nama_kios }}
+                                            </span>
+                                        </div>
+                                        @if ($kios->hasQrisDinamis())
+                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">Nominal Otomatis</span>
+                                        @else
+                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">Gambar Cadangan</span>
+                                        @endif
+                                    </div>
+
+                                    <template x-if="totalBelanja <= 0">
+                                        <div class="text-center py-5 px-2 text-xs text-purple-800/80">
+                                            Tambahkan barang ke keranjang terlebih dahulu untuk menampilkan QRIS pembayaran.
+                                        </div>
+                                    </template>
+
+                                    <template x-if="totalBelanja > 0">
+                                        <div class="text-center py-1.5 space-y-2">
+                                            <button type="button"
+                                                    @click="qrisZoomOpen = true"
+                                                    class="inline-block p-2 bg-white rounded-xl shadow-xs border border-purple-100 hover:border-purple-400 transition group"
+                                                    title="Ketuk untuk memperbesar QRIS">
+                                                <template x-if="qrisDataUrl">
+                                                    <img :src="qrisDataUrl" alt="QRIS Pembayaran Nominal Otomatis" class="w-36 h-36 mx-auto rounded-lg object-contain">
+                                                </template>
+                                                <template x-if="!qrisDataUrl && kiosQrisImageUrl">
+                                                    <img :src="kiosQrisImageUrl" alt="QRIS {{ $kios->nama_kios }}" class="w-36 h-36 mx-auto rounded-lg object-contain">
+                                                </template>
+                                                <span class="block text-[9px] font-bold text-purple-700 mt-1 uppercase tracking-wider group-hover:underline">
+                                                    Ketuk untuk Perbesar QRIS
+                                                </span>
+                                            </button>
+
+                                            @if ($kios->hasQrisDinamis())
+                                                <div class="text-[11px] font-semibold text-purple-950">Nominal otomatis terkunci saat pembeli scan</div>
+                                            @else
+                                                <div class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                                                    Mode gambar cadangan: pastikan pembeli mengetik nominal persis <strong x-text="formatRupiah(totalBelanja)"></strong>.
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </template>
+
+                                    <div class="pt-2 border-t border-purple-200/60 flex items-center justify-between text-xs font-bold text-purple-950">
+                                        <span>Nominal Pas</span>
+                                        <span class="text-base text-purple-800 tabular-nums" x-text="formatRupiah(totalBelanja)"></span>
+                                    </div>
                                 </div>
 
-                                <div class="pt-2 border-t border-purple-200/60 flex items-center justify-between text-xs font-bold text-purple-950">
-                                    <span>Nominal Pas:</span>
-                                    <span class="text-base text-purple-800" x-text="formatRupiah(totalBelanja)"></span>
-                                </div>
-                            </div>
+                                <p class="text-[11px] text-gray-600 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 leading-relaxed">
+                                    Pastikan <strong>notifikasi uang masuk atau bukti berhasil</strong> di HP pembeli sudah sesuai sebelum menekan tombol konfirmasi di bawah.
+                                </p>
+                            @endif
 
                             <!-- Tombol Konfirmasi QRIS -->
                             <button type="button"
                                     @click="submitBayar()"
-                                    :disabled="isSubmitting || cart.length === 0 || totalBelanja <= 0"
-                                    :class="(isSubmitting || cart.length === 0 || totalBelanja <= 0) ? 'opacity-40 cursor-not-allowed bg-gray-200 text-gray-500' : 'bg-purple-700 hover:bg-purple-800 text-white shadow-sm'"
-                                    class="w-full py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition">
+                                    :disabled="!hasKiosQris || isSubmitting || cart.length === 0 || totalBelanja <= 0"
+                                    :class="(!hasKiosQris || isSubmitting || cart.length === 0 || totalBelanja <= 0) ? 'opacity-40 cursor-not-allowed bg-gray-200 text-gray-500' : 'bg-purple-700 hover:bg-purple-800 text-white shadow-sm'"
+                                    class="w-full min-h-[44px] py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition">
                                 <template x-if="isSubmitting">
                                     <span class="inline-flex items-center gap-2">
                                         <span class="animate-spin text-white">&#9696;</span>
@@ -904,6 +944,46 @@
         </div>
     </div>
 
+    @if ($kios->hasQris())
+        <!-- MODAL PERBESAR QRIS (AGAR MUDAH DI-SCAN PEMBELI DARI HP/LAYAR KASIR) -->
+        <div x-show="qrisZoomOpen"
+             x-cloak
+             @keydown.escape.window="qrisZoomOpen = false"
+             @click="qrisZoomOpen = false"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+            <div @click.stop class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl text-center space-y-4">
+                <div class="space-y-1">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $kios->hasQrisDinamis() ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                        {{ $kios->hasQrisDinamis() ? 'Nominal Otomatis Terkunci' : 'Periksa Nominal Pembeli' }}
+                    </span>
+                    <h3 class="text-base font-black text-gray-900 uppercase tracking-tight">
+                        {{ $kios->qris_merchant_name ?: $kios->nama_kios }}
+                    </h3>
+                </div>
+
+                <div class="p-3 bg-white border-2 border-gray-100 rounded-2xl inline-block">
+                    <template x-if="qrisDataUrl">
+                        <img :src="qrisDataUrl" alt="QRIS Diperbesar" class="w-64 h-64 sm:w-72 sm:h-72 mx-auto object-contain rounded-lg">
+                    </template>
+                    <template x-if="!qrisDataUrl && kiosQrisImageUrl">
+                        <img :src="kiosQrisImageUrl" alt="QRIS {{ $kios->nama_kios }}" class="w-64 h-64 sm:w-72 sm:h-72 mx-auto object-contain rounded-lg">
+                    </template>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-purple-700 block">Total Pembayaran</span>
+                    <span class="text-2xl font-black text-purple-900 tabular-nums" x-text="formatRupiah(totalBelanja)"></span>
+                </div>
+
+                <button type="button"
+                        @click="qrisZoomOpen = false"
+                        class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-gray-900 hover:bg-black text-white text-xs font-bold transition">
+                    Tutup Tampilan QRIS
+                </button>
+            </div>
+        </div>
+    @endif
+
     <!-- SCRIPT ALPINE POS LOGIC -->
     <script>
         function kasirPos() {
@@ -927,12 +1007,126 @@
                 lastScannedMessage: '',
                 lastScannedCode: '',
                 lastScannedTime: 0,
+                hasKiosQris: @js($kios->hasQris()),
+                kiosQrisPayload: @js($kios->qris_payload ?? ''),
+                kiosQrisImageUrl: @js(filled($kios->qris_image_path) ? route('kasir.qris_image', ['v' => $kios->updated_at?->timestamp]) : ''),
+                qrisDataUrl: '',
+                qrisLastAmount: -1,
+                qrisZoomOpen: false,
 
                 initPos() {
                     this.ensureToken();
                     this.loadCartFromStorage();
                     this.cariProduk();
+                    this.refreshDynamicQris();
                     this.$nextTick(() => this.focusSearch());
+                },
+
+                crc16Ccitt(data) {
+                    let crc = 0xFFFF;
+                    for (let i = 0; i < data.length; i++) {
+                        crc ^= (data.charCodeAt(i) << 8);
+                        for (let bit = 0; bit < 8; bit++) {
+                            if ((crc & 0x8000) !== 0) {
+                                crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+                            } else {
+                                crc = (crc << 1) & 0xFFFF;
+                            }
+                        }
+                    }
+                    return crc.toString(16).toUpperCase().padStart(4, '0');
+                },
+
+                buildDynamicQris(staticPayload, amount) {
+                    if (!staticPayload || amount <= 0) return null;
+                    const raw = staticPayload.trim();
+                    if (raw.length < 20) return null;
+                    const entries = [];
+                    let pos = 0;
+                    let has00 = false;
+                    let has58 = false;
+                    while (pos + 4 <= raw.length) {
+                        const tag = raw.substring(pos, pos + 2);
+                        const lenStr = raw.substring(pos + 2, pos + 4);
+                        if (!/^\d{2}$/.test(lenStr)) return null;
+                        const len = parseInt(lenStr, 10);
+                        if (pos + 4 + len > raw.length) return null;
+                        const val = raw.substring(pos + 4, pos + 4 + len);
+                        if (tag === '00') has00 = true;
+                        if (tag === '58') has58 = true;
+                        entries.push([tag, val]);
+                        pos += 4 + len;
+                        if (tag === '63') break;
+                    }
+                    if (!has00 || !has58) return null;
+
+                    const tag00 = entries.find(([t]) => t === '00');
+                    const ordered = [['00', tag00[1]], ['01', '12']];
+                    const amtStr = String(Math.round(amount));
+                    let inserted = false;
+                    for (const [tag, val] of entries) {
+                        if (tag === '00' || tag === '01' || tag === '54' || tag === '63') continue;
+                        if (!inserted && tag > '54') {
+                            ordered.push(['54', amtStr]);
+                            inserted = true;
+                        }
+                        ordered.push([tag, val]);
+                    }
+                    if (!inserted) ordered.push(['54', amtStr]);
+
+                    let body = '';
+                    for (const [tag, val] of ordered) {
+                        body += tag + String(val.length).padStart(2, '0') + val;
+                    }
+                    const withHeader = body + '6304';
+                    return withHeader + this.crc16Ccitt(withHeader);
+                },
+
+                refreshDynamicQris() {
+                    const amount = Math.round(this.totalBelanja || 0);
+                    if (!this.kiosQrisPayload || amount <= 0) {
+                        this.qrisDataUrl = '';
+                        this.qrisLastAmount = -1;
+                        return;
+                    }
+                    if (this.metodeBayar !== 'qris') return;
+                    if (amount === this.qrisLastAmount && this.qrisDataUrl) return;
+                    if (typeof qrcode === 'undefined') return;
+
+                    const dyn = this.buildDynamicQris(this.kiosQrisPayload, amount);
+                    if (!dyn) {
+                        this.qrisDataUrl = '';
+                        this.qrisLastAmount = -1;
+                        return;
+                    }
+                    try {
+                        const qr = qrcode(0, 'M');
+                        qr.addData(dyn);
+                        qr.make();
+                        const count = qr.getModuleCount();
+                        const cell = 6;
+                        const margin = 20;
+                        const size = count * cell + margin * 2;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = size;
+                        canvas.height = size;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, size, size);
+                        ctx.fillStyle = '#000000';
+                        for (let r = 0; r < count; r++) {
+                            for (let c = 0; c < count; c++) {
+                                if (qr.isDark(r, c)) {
+                                    ctx.fillRect(margin + c * cell, margin + r * cell, cell, cell);
+                                }
+                            }
+                        }
+                        this.qrisDataUrl = canvas.toDataURL('image/png');
+                        this.qrisLastAmount = amount;
+                    } catch (e) {
+                        this.qrisDataUrl = '';
+                        this.qrisLastAmount = -1;
+                    }
                 },
 
                 setMetodeBayar(m) {
@@ -940,6 +1134,7 @@
                     if (m === 'qris') {
                         this.uangDiterima = this.totalBelanja;
                         this.uangDiterimaDisplay = this.totalBelanja.toLocaleString('id-ID');
+                        this.refreshDynamicQris();
                     } else {
                         if (this.uangDiterima === this.totalBelanja) {
                             this.uangDiterima = 0;
@@ -1098,6 +1293,7 @@
                     try {
                         localStorage.setItem(this.storageKey, JSON.stringify(this.cart));
                     } catch (e) {}
+                    this.refreshDynamicQris();
                 },
 
                 focusSearch() {
@@ -1280,6 +1476,10 @@
                     }
 
                     if (this.metodeBayar === 'qris') {
+                        if (!this.hasKiosQris) {
+                            this.errorMessage = 'QRIS kios belum diatur. Silakan unggah QRIS di menu Profil Kios terlebih dahulu.';
+                            return;
+                        }
                         this.uangDiterima = this.totalBelanja;
                     } else if (this.uangDiterima < this.totalBelanja) {
                         this.errorMessage = 'Nominal uang yang diterima kurang dari total belanja.';
@@ -1343,6 +1543,9 @@
 
                 transaksiBaru() {
                     this.showSuccessModal = false;
+                    this.qrisZoomOpen = false;
+                    this.qrisDataUrl = '';
+                    this.qrisLastAmount = -1;
                     this.lastSuccessData = null;
                     this.metodeBayar = 'tunai';
                     this.ensureToken();

@@ -153,7 +153,7 @@
 
                 <div class="flex items-center justify-end pt-2">
                     <button type="submit" 
-                            class="px-4 py-2.5 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white font-semibold text-xs tracking-wider shadow-sm transition flex items-center gap-1.5">
+                            class="w-full sm:w-auto min-h-[44px] md:min-h-0 px-4 py-2.5 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white font-semibold text-xs tracking-wider shadow-sm transition flex items-center justify-center gap-1.5">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
@@ -161,6 +161,235 @@
                     </button>
                 </div>
             </form>
+        </div>
+
+        <!-- 3. Pengaturan Pembayaran QRIS Kios (Mesin Kasir POS) -->
+        <div id="qris-kios"
+             class="bg-white border border-gray-200 rounded-xl p-5 sm:p-6 shadow-sm w-full scroll-mt-24"
+             x-data="{
+                 qrisPayload: @js(old('qris_payload', $kios->qris_payload ?? '')),
+                 qrisMerchant: @js(old('qris_merchant_name', $kios->qris_merchant_name ?? '')),
+                 scanStatus: '',
+                 scanSuccess: false,
+                 scanning: false,
+                 previewFileUrl: '',
+                 ekstrakMerchantQris(raw) {
+                     let pos = 0;
+                     while (pos + 4 <= raw.length) {
+                         const tag = raw.substring(pos, pos + 2);
+                         const len = parseInt(raw.substring(pos + 2, pos + 4), 10);
+                         if (isNaN(len) || pos + 4 + len > raw.length) break;
+                         const val = raw.substring(pos + 4, pos + 4 + len);
+                         if (tag === '59') return val.trim();
+                         if (tag === '63') break;
+                         pos += 4 + len;
+                     }
+                     return '';
+                 },
+                 async bacaFileQris(event) {
+                     const file = event.target.files?.[0];
+                     if (!file) return;
+                     if (this.previewFileUrl) {
+                         try { URL.revokeObjectURL(this.previewFileUrl); } catch (e) {}
+                     }
+                     this.previewFileUrl = URL.createObjectURL(file);
+                     // Kosongkan payload lama agar tidak tercampur dengan gambar QRIS baru
+                     this.qrisPayload = '';
+                     this.scanStatus = 'Membaca kode QRIS dari gambar...';
+                     this.scanSuccess = false;
+                     this.scanning = true;
+                     let scanner = null;
+                     try {
+                         if (typeof Html5Qrcode === 'undefined') {
+                             this.scanStatus = 'Gambar dipilih dan siap disimpan sebagai gambar QRIS cadangan.';
+                             return;
+                         }
+                         scanner = new Html5Qrcode('kios-qris-hidden-decoder');
+                         const decoded = await scanner.scanFile(file, false);
+                         if (decoded && decoded.trim().startsWith('000201')) {
+                             this.qrisPayload = decoded.trim();
+                             const detectedMerchant = this.ekstrakMerchantQris(this.qrisPayload);
+                             if (detectedMerchant) {
+                                 this.qrisMerchant = detectedMerchant;
+                             }
+                             this.scanSuccess = true;
+                             this.scanStatus = 'Kode QRIS Nasional berhasil terbaca! Nominal belanja akan otomatis terkunci saat pembeli scan di kasir.';
+                         } else {
+                             this.scanStatus = 'Gambar dipilih, namun tidak terdeteksi format QRIS standar. Gambar tetap dapat disimpan sebagai cadangan.';
+                         }
+                     } catch (err) {
+                         this.scanStatus = 'Kode QRIS tidak terbaca otomatis (gambar kurang tajam/terpotong). Gambar tetap bisa disimpan sebagai cadangan — pastikan kasir cek nominal pembeli.';
+                     } finally {
+                         this.scanning = false;
+                         if (scanner) {
+                             try { await scanner.clear(); } catch (e) {}
+                         }
+                     }
+                 }
+             }">
+            <div id="kios-qris-hidden-decoder" class="hidden"></div>
+
+            <div class="border-b border-gray-100 pb-4 mb-5 flex flex-wrap items-start justify-between gap-2">
+                <div>
+                    <h2 class="text-base font-bold text-gray-900">Pembayaran QRIS Mesin Kasir (POS)</h2>
+                    <p class="text-xs text-gray-500 mt-1">
+                        Unggah gambar QRIS rekening kios Anda sendiri (BRI, BCA, Mandiri, GoPay Merchant, DANA Bisnis, dll.). Uang pembayaran pembeli langsung masuk ke rekening kios Anda.
+                    </p>
+                </div>
+                <div class="shrink-0">
+                    @if ($kios->hasQrisDinamis())
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-[#166534]">
+                            Nominal Otomatis: Aktif
+                        </span>
+                    @elseif (filled($kios->qris_image_path))
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                            Mode Gambar Cadangan
+                        </span>
+                    @else
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600">
+                            Belum Diatur
+                        </span>
+                    @endif
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Pratinjau QRIS Saat Ini -->
+                <div class="lg:col-span-4">
+                    <div class="p-4 rounded-xl bg-gray-50 border border-gray-200 text-center space-y-2.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-500 block">Pratinjau QRIS Kios</span>
+
+                        <template x-if="previewFileUrl">
+                            <img :src="previewFileUrl" alt="Pratinjau QRIS baru" class="w-44 h-44 object-contain mx-auto rounded-lg bg-white border border-gray-200 p-1.5">
+                        </template>
+
+                        <template x-if="!previewFileUrl">
+                            <div>
+                                @if (filled($kios->qris_image_path))
+                                    <img src="{{ route('kasir.qris_image', ['v' => $kios->updated_at?->timestamp]) }}"
+                                         alt="QRIS {{ $kios->nama_kios }}"
+                                         class="w-44 h-44 object-contain mx-auto rounded-lg bg-white border border-gray-200 p-1.5">
+                                @elseif ($kios->hasQrisDinamis())
+                                    <div class="w-44 h-44 mx-auto rounded-lg bg-emerald-50 border border-emerald-200 flex flex-col items-center justify-center p-4 text-emerald-800">
+                                        <svg class="w-10 h-10 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                            <rect x="3" y="3" width="7" height="7" />
+                                            <rect x="14" y="3" width="7" height="7" />
+                                            <rect x="14" y="14" width="7" height="7" />
+                                            <rect x="3" y="14" width="7" height="7" />
+                                        </svg>
+                                        <span class="text-xs font-bold">Kode QRIS Aktif</span>
+                                        <span class="text-[10px] text-emerald-700 mt-0.5">QR dibuat otomatis di kasir</span>
+                                    </div>
+                                @else
+                                    <div class="w-44 h-44 mx-auto rounded-lg bg-white border border-dashed border-gray-300 flex flex-col items-center justify-center p-4 text-gray-400">
+                                        <svg class="w-9 h-9 mb-2 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                                            <rect x="3" y="3" width="7" height="7" />
+                                            <rect x="14" y="3" width="7" height="7" />
+                                            <rect x="14" y="14" width="7" height="7" />
+                                            <rect x="3" y="14" width="7" height="7" />
+                                        </svg>
+                                        <span class="text-[11px] font-semibold text-gray-500">Belum ada QRIS</span>
+                                    </div>
+                                @endif
+                            </div>
+                        </template>
+
+                        <p class="text-xs font-bold text-gray-800 truncate" x-text="qrisMerchant || @js($kios->qris_merchant_name ?: $kios->nama_kios)"></p>
+                        <p class="text-[11px] text-gray-500 leading-relaxed">
+                            Hanya <strong>Admin Kios</strong> yang dapat mengubah QRIS. Setiap perubahan tercatat di Log Aktivitas.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Formulir Unggah & Pengaturan -->
+                <div class="lg:col-span-8 space-y-4">
+                    <form action="{{ route('admin.kios.qris.update') }}" method="POST" enctype="multipart/form-data" data-turbo="false" class="space-y-4">
+                        @csrf
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="qris_image" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                                    Unggah Gambar QRIS Kios
+                                </label>
+                                <input type="file"
+                                       id="qris_image"
+                                       name="qris_image"
+                                       accept="image/png,image/jpeg,image/jpg,image/webp"
+                                       @change="bacaFileQris($event)"
+                                       class="w-full min-h-[44px] md:min-h-0 bg-white text-xs text-gray-700 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#DCFCE7] file:text-[#166534] border border-gray-300 rounded-lg p-1.5" />
+                                <p class="text-[11px] text-gray-500 mt-1">Format JPG, PNG, atau WEBP (maks. 4 MB). Gunakan gambar tajam agar nominal otomatis aktif.</p>
+                                @error('qris_image')
+                                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label for="qris_merchant_name" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                                    Nama Merchant QRIS
+                                </label>
+                                <input type="text"
+                                       id="qris_merchant_name"
+                                       name="qris_merchant_name"
+                                       x-model="qrisMerchant"
+                                       maxlength="150"
+                                       placeholder="Terisi otomatis atau nama kios"
+                                       class="w-full min-h-[44px] md:min-h-0 bg-white border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
+                                <p class="text-[11px] text-gray-500 mt-1">Ditampilkan di atas kode QRIS pada layar Mesin Kasir POS.</p>
+                                @error('qris_merchant_name')
+                                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <p x-show="scanStatus"
+                           x-cloak
+                           x-text="scanStatus"
+                           :class="scanSuccess ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'"
+                           class="text-xs font-medium border rounded-lg px-3.5 py-2.5 leading-relaxed"></p>
+
+                        <div>
+                            <label for="qris_payload" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                                Kode String QRIS (Otomatis Terisi Saat Unggah Gambar)
+                            </label>
+                            <textarea id="qris_payload"
+                                      name="qris_payload"
+                                      rows="2"
+                                      x-model="qrisPayload"
+                                      placeholder="00020101021126... (otomatis terisi saat memilih gambar QRIS yang jelas)"
+                                      class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3.5 py-2 font-mono text-[11px] text-gray-700 focus:bg-white focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition @error('qris_payload') border-rose-500 @enderror"></textarea>
+                            @error('qris_payload')
+                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-1">
+                            <button type="submit"
+                                    :disabled="scanning"
+                                    class="w-full sm:w-auto min-h-[44px] md:min-h-0 px-5 py-2.5 rounded-lg bg-[#166534] hover:bg-[#14532D] disabled:opacity-50 text-white font-semibold text-xs tracking-wider shadow-sm transition inline-flex items-center justify-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span x-text="scanning ? 'Membaca QRIS...' : 'Simpan QRIS Kios'"></span>
+                            </button>
+                        </div>
+                    </form>
+
+                    @if ($kios->hasQris())
+                        <div class="pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <p class="text-[11px] text-gray-500">Ingin menonaktifkan pembayaran QRIS sementara di kasir?</p>
+                            <form action="{{ route('admin.kios.qris.destroy') }}" method="POST" data-turbo="false"
+                                  onsubmit="return confirm('Yakin ingin menghapus QRIS kios ini? Metode pembayaran QRIS di Mesin Kasir POS akan dinonaktifkan sampai Anda mengunggah ulang.');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit"
+                                        class="w-full sm:w-auto min-h-[44px] md:min-h-0 px-3.5 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition">
+                                    Hapus QRIS Kios
+                                </button>
+                            </form>
+                        </div>
+                    @endif
+                </div>
+            </div>
         </div>
     </div>
 </x-admin-layout>
