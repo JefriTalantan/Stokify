@@ -155,7 +155,7 @@
             <span class="text-xs text-gray-500 font-mono">{{ count($rincian_harian) }} hari</span>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto table-sticky-mobile">
             <table class="w-full text-left text-xs border-collapse min-w-[600px]">
                 <thead>
                     <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">
@@ -256,7 +256,7 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto table-sticky-mobile">
                     <table class="w-full text-left text-xs border-collapse min-w-[450px]">
                         <thead>
                             <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">
@@ -304,7 +304,7 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto table-sticky-mobile">
                     <table class="w-full text-left text-xs border-collapse min-w-[450px]">
                         <thead>
                             <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">

@@ -9,7 +9,7 @@
 }">
 
     <!-- Sub-Navigasi Tab: Laporan & Analisis -->
-    <div class="flex items-center gap-2 border-b border-gray-200 pb-3">
+    <div class="flex items-center gap-2 border-b border-gray-200 pb-3 overflow-x-auto no-scrollbar-mobile">
         <a href="{{ route('admin.laporan.index') }}" 
            class="px-4 py-2 rounded-lg text-xs font-bold transition {{ request()->routeIs('admin.laporan.*') ? 'bg-[#166534] text-white shadow-xs' : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:bg-gray-50' }}">
             Dokumen Laporan
@@ -206,7 +206,7 @@
                 $eligibleCheckIds = $items->getCollection()->where('jumlah_rekomendasi', '>', 0)->pluck('barang_id')->all();
             @endphp
 
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto table-sticky-mobile">
                 <table class="w-full text-left text-xs border-collapse min-w-[950px]">
                     <thead>
                         <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">

@@ -130,7 +130,7 @@
             <!-- Tabel Barang Opname -->
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-6">
                 @if ($barangList->count() > 0)
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto table-sticky-mobile">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr class="border-b border-slate-100 bg-slate-50/70 font-bold text-slate-500 uppercase tracking-wider text-[11px]">

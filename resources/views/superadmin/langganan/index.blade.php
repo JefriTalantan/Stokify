@@ -91,12 +91,12 @@
 
         <!-- 1. ANTREAN VERIFIKASI BUKTI PEMBAYARAN (PRIORITAS UTAMA) -->
         <div class="bg-white border-2 {{ $tagihanMenunggu->isNotEmpty() ? 'border-amber-400' : 'border-slate-200' }} rounded-3xl overflow-hidden shadow-xs">
-            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <div class="px-4 md:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap md:flex-nowrap items-start md:items-center justify-between gap-2 md:gap-0">
                 <div>
                     <h2 class="text-base font-black text-slate-900">Antrean Konfirmasi Pembayaran Masuk</h2>
                     <p class="text-xs text-slate-500">Cocokkan angka nominal unik di bawah dengan mutasi uang masuk di rekening Anda, lalu klik Setujui.</p>
                 </div>
-                <span class="px-3 py-1 rounded-full text-xs font-bold {{ $tagihanMenunggu->isNotEmpty() ? 'bg-amber-200 text-amber-950' : 'bg-slate-200 text-slate-600' }}">
+                <span class="shrink-0 px-3 py-1 rounded-full text-xs font-bold {{ $tagihanMenunggu->isNotEmpty() ? 'bg-amber-200 text-amber-950' : 'bg-slate-200 text-slate-600' }}">
                     {{ $tagihanMenunggu->count() }} Antrean
                 </span>
             </div>
@@ -108,7 +108,7 @@
             @else
                 <div class="divide-y divide-slate-100">
                     @foreach ($tagihanMenunggu as $tm)
-                        <div class="p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                        <div class="p-4 md:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
                             <div class="flex items-start gap-4">
                                 <a href="{{ route('langganan.bukti', $tm->id) }}" target="_blank"
                                    class="w-20 h-20 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0 block group relative"
@@ -140,7 +140,7 @@
                                 <form method="POST" action="{{ route('superadmin.langganan.setujui', $tm->id) }}" data-turbo="false">
                                     @csrf
                                     <button type="submit"
-                                            class="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#166534] hover:bg-[#14532D] text-white text-xs font-bold shadow-sm transition">
+                                            class="w-full sm:w-auto min-h-[44px] md:min-h-0 px-5 py-3 rounded-xl bg-[#166534] hover:bg-[#14532D] text-white text-xs font-bold shadow-sm transition">
                                         Setujui & Aktifkan
                                     </button>
                                 </form>
@@ -150,7 +150,7 @@
                                     @csrf
                                     <input type="hidden" name="catatan_admin" value="">
                                     <button type="submit"
-                                            class="w-full sm:w-auto px-4 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">
+                                            class="w-full sm:w-auto min-h-[44px] md:min-h-0 px-4 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">
                                         Tolak
                                     </button>
                                 </form>
@@ -274,7 +274,7 @@
                 </div>
 
                 <div class="flex justify-end pt-2">
-                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532D] text-white text-xs font-bold shadow-md shadow-[#166534]/20 transition">
+                    <button type="submit" class="w-full md:w-auto min-h-[44px] md:min-h-0 px-6 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532D] text-white text-xs font-bold shadow-md shadow-[#166534]/20 transition">
                         Simpan Pengaturan Langganan & QRIS
                     </button>
                 </div>
@@ -283,14 +283,14 @@
 
         <!-- 3. DAFTAR SELURUH KIOS TERDAFTAR & KONTROL MASA AKTIF MANUAL -->
         <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xs">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div class="px-4 md:px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h2 class="text-base font-black text-slate-900">Daftar Seluruh Kios Terdaftar</h2>
                     <p class="text-xs text-slate-500">Anda juga dapat menambah atau mengatur masa aktif kios secara langsung dari tabel ini.</p>
                 </div>
             </div>
 
-            <div class="overflow-x-auto">
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-600">
                     <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase border-b border-slate-200">
                         <tr>
@@ -347,15 +347,63 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- Tampilan Kartu Kios Khusus HP -->
+            <div class="md:hidden divide-y divide-slate-100">
+                @foreach ($daftarKios as $ks)
+                    @php
+                        $pemilik = $ks->users->first();
+                        $ksExpired = $ks->isLanggananKedaluwarsa();
+                        $ksUnlimited = $ks->isLanggananUnlimited();
+                    @endphp
+                    <div class="p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="text-sm font-bold text-slate-900 truncate">{{ $ks->nama_kios }}</h3>
+                                <p class="text-xs text-slate-700 font-medium truncate mt-0.5">{{ $pemilik?->name ?? '-' }}</p>
+                                <p class="text-[11px] text-slate-500 truncate">{{ $pemilik?->email ?? '-' }}</p>
+                            </div>
+                            <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $ksUnlimited ? 'bg-purple-100 text-purple-800' : ($ksExpired ? 'bg-rose-100 text-rose-800' : ($ks->tipe_langganan === 'trial' ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800')) }}">
+                                {{ $ks->labelStatusLangganan() }}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-100 rounded-xl px-3 py-2">
+                            <span class="text-[11px] font-semibold text-slate-500">Berakhir Pada</span>
+                            @if ($ksUnlimited)
+                                <span class="font-bold text-purple-800">Tanpa Batas</span>
+                            @else
+                                <span class="font-semibold text-slate-800 text-right">
+                                    {{ $ks->langganan_berakhir_pada?->timezone('Asia/Jayapura')->format('d/m/Y H:i') }}
+                                    <span class="text-[11px] text-slate-500 font-normal">({{ $ks->sisaHariLangganan() }} hari)</span>
+                                </span>
+                            @endif
+                        </div>
+                        <form method="POST" action="{{ route('superadmin.langganan.atur_kios', $ks->id) }}" data-turbo="false" class="flex items-center gap-2">
+                            @csrf
+                            <select name="aksi" aria-label="Pilih aksi masa aktif {{ $ks->nama_kios }}"
+                                    class="flex-1 min-h-[44px] rounded-xl border border-slate-200 text-xs px-3 text-slate-700 bg-white focus:border-[#166534] focus:ring-0">
+                                <option value="tambah_30">+30 Hari</option>
+                                <option value="tambah_7">+7 Hari</option>
+                                <option value="tambah_365">+1 Tahun</option>
+                                <option value="unlimited">Gratis Selamanya</option>
+                                <option value="akhiri">Kunci / Akhiri</option>
+                            </select>
+                            <button type="submit" class="shrink-0 min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition">
+                                Terapkan
+                            </button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
         </div>
 
         <!-- 4. RIWAYAT VERIFIKASI TAGIHAN SEBELUMNYA -->
         @if ($riwayatTagihan->isNotEmpty())
             <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xs">
-                <div class="px-6 py-4 border-b border-slate-100">
+                <div class="px-4 md:px-6 py-4 border-b border-slate-100">
                     <h3 class="text-sm font-bold text-slate-900">Riwayat Tagihan Seluruh Kios</h3>
                 </div>
-                <div class="overflow-x-auto">
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left text-xs text-slate-600">
                         <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase border-b border-slate-200">
                             <tr>
@@ -392,6 +440,38 @@
                             @endforeach
                         </tbody>
                     </table>
+                </div>
+
+                <!-- Tampilan Kartu Riwayat Tagihan Khusus HP -->
+                <div class="md:hidden divide-y divide-slate-100">
+                    @foreach ($riwayatTagihan as $rt)
+                        <div class="p-4 space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="font-mono text-xs font-bold text-slate-700 truncate">{{ $rt->nomor_tagihan }}</p>
+                                    <p class="text-xs font-bold text-slate-900 truncate mt-0.5">{{ $rt->kios?->nama_kios ?? '-' }}</p>
+                                    <p class="text-[11px] text-slate-500">{{ $rt->nama_paket }}</p>
+                                </div>
+                                <div class="shrink-0">
+                                    @if ($rt->status === 'disetujui')
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Disetujui</span>
+                                    @elseif ($rt->status === 'ditolak')
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Ditolak</span>
+                                    @elseif ($rt->status === 'kedaluwarsa')
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Kedaluwarsa</span>
+                                    @elseif ($rt->status === 'dibatalkan')
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">Dibatalkan</span>
+                                    @else
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Belum Dibayar</span>
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
+                                <span class="text-sm font-black text-slate-900 tabular-nums">Rp {{ number_format($rt->total_bayar, 0, ',', '.') }}</span>
+                                <span class="text-[11px] text-slate-500">{{ $rt->created_at?->timezone('Asia/Jayapura')->format('d/m/Y H:i') }}</span>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         @endif

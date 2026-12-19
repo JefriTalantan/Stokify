@@ -90,7 +90,7 @@
                 <span class="text-xs text-slate-400">{{ $penyesuaian->detail->count() }} barang</span>
             </div>
 
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto table-sticky-mobile">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="border-b border-slate-100 bg-slate-50/70 font-bold text-slate-500 uppercase tracking-wider text-[11px]">

@@ -202,7 +202,7 @@
             </div>
 
             @if ($mutasiList->count() > 0)
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto table-sticky-mobile">
                     <table class="w-full text-left text-xs text-slate-600">
                         <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/80">
                             <tr>

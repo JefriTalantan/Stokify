@@ -1,8 +1,8 @@
 <x-layouts.admin title="Riwayat Penjualan">
-    <div class="space-y-6">
+    <div class="space-y-6" x-data="{ filterSheetOpen: false }">
 
         <!-- Sub-Navigasi Tab: Penjualan & Shift -->
-        <div class="flex items-center gap-2 border-b border-gray-200 pb-3">
+        <div class="flex items-center gap-2 border-b border-gray-200 pb-3 overflow-x-auto no-scrollbar-mobile">
             <a href="{{ route('admin.penjualan.index') }}" 
                class="px-4 py-2 rounded-lg text-xs font-bold transition {{ request()->routeIs('admin.penjualan.*') ? 'bg-[#166534] text-white shadow-xs' : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:bg-gray-50' }}">
                 Riwayat Penjualan
@@ -92,8 +92,8 @@
             </div>
         </div>
 
-        <!-- FORM FILTER (Tanggal, Kasir, Status, Nomor) -->
-        <div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-5 shadow-sm">
+        <!-- FORM FILTER DESKTOP/TABLET (Tetap Utuh) -->
+        <div class="hidden md:block bg-white border border-gray-200 rounded-xl p-4 sm:p-5 shadow-sm">
             <form method="GET" action="{{ route('admin.penjualan.index') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
                 
                 <!-- Cari Nomor Nota -->
@@ -165,7 +165,94 @@
             </form>
         </div>
 
-            </form>
+        <!-- BAR PENCARIAN MENEMPEL & TOMBOL FILTER (KHUSUS HP < md) -->
+        @php
+            $penjualanFilterCount = (int) filled($tanggalMulai) + (int) filled($tanggalSelesai) + (int) filled($kasirId) + (int) filled($status);
+        @endphp
+        <div class="md:hidden sticky top-16 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2.5 bg-[#F6F7F5]/95 backdrop-blur-xs border-b border-gray-200/80">
+            <div class="flex items-center gap-2">
+                <form method="GET" action="{{ route('admin.penjualan.index') }}" class="flex-1 relative">
+                    @if ($tanggalMulai) <input type="hidden" name="tanggal_mulai" value="{{ $tanggalMulai }}"> @endif
+                    @if ($tanggalSelesai) <input type="hidden" name="tanggal_selesai" value="{{ $tanggalSelesai }}"> @endif
+                    @if ($kasirId) <input type="hidden" name="kasir_id" value="{{ $kasirId }}"> @endif
+                    @if ($status) <input type="hidden" name="status" value="{{ $status }}"> @endif
+                    <input type="text"
+                           name="nomor"
+                           value="{{ $searchNomor }}"
+                           placeholder="Cari nomor nota..."
+                           class="w-full min-h-[44px] bg-white border border-gray-200 rounded-xl pl-10 pr-4 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534] shadow-2xs" />
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </div>
+                </form>
+                <button type="button"
+                        @click="filterSheetOpen = true"
+                        class="min-h-[44px] px-3.5 rounded-xl border bg-white text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs shrink-0 {{ $penjualanFilterCount > 0 ? 'border-[#166534] text-[#166534] bg-[#DCFCE7]/30' : 'border-gray-200 text-gray-700' }}">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                    <span>Filter</span>
+                    @if ($penjualanFilterCount > 0)
+                        <span class="w-5 h-5 rounded-full bg-[#166534] text-white text-[10px] inline-flex items-center justify-center">{{ $penjualanFilterCount }}</span>
+                    @endif
+                </button>
+            </div>
+        </div>
+
+        <!-- BOTTOM SHEET FILTER PENJUALAN (KHUSUS HP < md) -->
+        <div x-show="filterSheetOpen" x-cloak class="md:hidden fixed inset-0 z-50 flex items-end">
+            <div @click="filterSheetOpen = false" x-transition.opacity class="fixed inset-0 bg-black/50 backdrop-blur-xs"></div>
+            <div x-show="filterSheetOpen"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="translate-y-full"
+                 x-transition:enter-end="translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="translate-y-0"
+                 x-transition:leave-end="translate-y-full"
+                 class="relative w-full bg-white rounded-t-3xl p-5 pb-safe shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+                <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1"></div>
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-black text-gray-900">Filter Penjualan</h3>
+                    <button type="button" @click="filterSheetOpen = false" class="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center text-gray-500">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <form method="GET" action="{{ route('admin.penjualan.index') }}" class="space-y-4">
+                    @if ($searchNomor) <input type="hidden" name="nomor" value="{{ $searchNomor }}"> @endif
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1.5">Tanggal Mulai</label>
+                            <input type="date" name="tanggal_mulai" value="{{ $tanggalMulai }}" class="w-full min-h-[44px] rounded-xl border border-gray-200 px-3 text-xs text-gray-900 focus:border-[#166534] focus:ring-1 focus:ring-[#166534]" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1.5">Tanggal Selesai</label>
+                            <input type="date" name="tanggal_selesai" value="{{ $tanggalSelesai }}" class="w-full min-h-[44px] rounded-xl border border-gray-200 px-3 text-xs text-gray-900 focus:border-[#166534] focus:ring-1 focus:ring-[#166534]" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">Petugas Kasir</label>
+                        <select name="kasir_id" class="w-full min-h-[44px] rounded-xl border border-gray-200 px-3.5 text-sm text-gray-900 focus:border-[#166534] focus:ring-1 focus:ring-[#166534]">
+                            <option value="">Semua Kasir</option>
+                            @foreach ($kasirOptions as $k)
+                                <option value="{{ $k->id }}" {{ (string) $kasirId === (string) $k->id ? 'selected' : '' }}>{{ $k->name }} ({{ $k->role }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">Status Transaksi</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            @foreach (['' => 'Semua', 'selesai' => 'Selesai', 'dibatalkan' => 'Dibatalkan'] as $val => $lbl)
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="status" value="{{ $val }}" {{ (string) $status === (string) $val ? 'checked' : '' }} class="peer sr-only">
+                                    <span class="min-h-[44px] px-2 rounded-xl border border-gray-200 bg-gray-50 text-xs font-bold text-gray-700 flex items-center justify-center peer-checked:bg-[#166534] peer-checked:text-white peer-checked:border-[#166534] transition">{{ $lbl }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 pt-2">
+                        <a href="{{ route('admin.penjualan.index') }}" class="min-h-[44px] rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-700 inline-flex items-center justify-center">Reset</a>
+                        <button type="submit" class="min-h-[44px] rounded-xl bg-[#166534] text-white text-xs font-bold shadow-sm">Terapkan</button>
+                    </div>
+                </form>
+            </div>
         </div>
 
         <!-- TABEL DAFTAR PENJUALAN -->
@@ -177,7 +264,7 @@
                 </div>
             </div>
 
-            <div class="overflow-x-auto">
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="border-b border-gray-200 bg-gray-50 text-gray-500 uppercase font-semibold text-[11px] tracking-wider">
@@ -251,6 +338,56 @@
                         @endforelse
                     </tbody>
                 </table>
+            </div>
+
+            <!-- TAMPILAN MOBILE: KARTU BERTUMPUK & RAMAH JEMPOL -->
+            <div class="md:hidden divide-y divide-gray-100">
+                @forelse ($penjualanList as $p)
+                    <div class="p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="font-mono text-xs font-bold text-gray-900 truncate">{{ $p->nomor }}</p>
+                                <p class="text-[11px] text-gray-500 mt-0.5">{{ $p->waktu_transaksi->format('d/m/Y, H:i') }} WIT</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                @if (($p->metode_bayar ?? 'tunai') === 'qris')
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">QRIS</span>
+                                @endif
+                                @if ($p->status === 'selesai')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#DCFCE7] text-[#166534]">Selesai</span>
+                                @else
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Dibatalkan</span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 bg-gray-50 border border-gray-100 rounded-xl p-2.5 text-xs">
+                            <div class="col-span-2">
+                                <span class="text-[10px] text-gray-400 block">Total Belanja</span>
+                                <span class="text-base font-black text-gray-900 tabular-nums">Rp {{ number_format($p->total, 0, ',', '.') }}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] text-gray-400 block">Jumlah</span>
+                                <span class="font-bold text-gray-800">{{ $p->detail->sum('jumlah') }} barang</span>
+                            </div>
+                            <div class="col-span-3 pt-1.5 border-t border-gray-200/70 flex items-center justify-between text-[11px] text-gray-500">
+                                <span>Kasir</span>
+                                <span class="font-semibold text-gray-800">{{ $p->user?->name ?? 'Kasir' }}</span>
+                            </div>
+                        </div>
+
+                        <a href="{{ route('admin.penjualan.show', $p->id) }}"
+                           class="min-h-[44px] w-full rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-xs font-bold text-gray-800 inline-flex items-center justify-center gap-1.5">
+                            <span>Lihat Detail Nota</span>
+                            <span>&rarr;</span>
+                        </a>
+                    </div>
+                @empty
+                    <div class="py-12 px-4 text-center text-gray-400">
+                        <p class="font-medium text-xs text-gray-600">Belum ada transaksi penjualan yang cocok dengan filter.</p>
+                        <a href="{{ route('kasir.index') }}" class="text-[#166534] font-semibold text-xs mt-2 inline-block hover:underline">Mulai Penjualan Baru di Layar Kasir &rarr;</a>
+                    </div>
+                @endforelse
             </div>
 
             <!-- Paginasi -->

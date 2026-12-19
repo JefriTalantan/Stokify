@@ -108,6 +108,83 @@ p, .text-pretty {
     }
 }
 
+/* ==========================================================================
+   Utilitas Responsif Khusus HP (< 768px) — Tampilan Laptop (>= 768px) Utuh
+   ========================================================================== */
+.pb-safe {
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 767.98px) {
+    /* Nomor 1: Scroll horizontal mulus + kolom pertama menempel (sticky) dengan bayangan tipis */
+    .table-sticky-mobile {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        position: relative;
+    }
+
+    .table-sticky-mobile table {
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .table-sticky-mobile th:first-child,
+    .table-sticky-mobile td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 10;
+        background-color: #ffffff;
+        box-shadow: 4px 0 10px -4px rgba(15, 23, 42, 0.14);
+        border-right: 1px solid #e2e8f0;
+    }
+
+    .table-sticky-mobile thead th:first-child {
+        z-index: 15;
+        background-color: #f8fafc;
+    }
+
+    .table-sticky-mobile tfoot th:first-child,
+    .table-sticky-mobile tfoot td:first-child {
+        z-index: 12;
+        background-color: #f1f5f9;
+    }
+
+    .table-sticky-mobile tbody tr:hover td:first-child {
+        background-color: #f8fafc;
+    }
+
+    /* Pastikan border bawah baris tetap terlihat saat border-collapse: separate */
+    .table-sticky-mobile tbody tr:not(:last-child) td {
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .table-sticky-mobile thead tr th {
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    /* Jangan tempelkan sel gabungan (seperti baris kosong atau label total) */
+    .table-sticky-mobile th[colspan],
+    .table-sticky-mobile td[colspan] {
+        position: static;
+        box-shadow: none;
+        border-right: 0;
+    }
+
+    /* Sembunyikan scrollbar horizontal pada tab/chip bila digeser di HP */
+    .no-scrollbar-mobile::-webkit-scrollbar {
+        display: none;
+    }
+    .no-scrollbar-mobile {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    .no-scrollbar-mobile > a,
+    .no-scrollbar-mobile > button {
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+}
+
 @layer base {
     html {
         scroll-behavior: smooth;

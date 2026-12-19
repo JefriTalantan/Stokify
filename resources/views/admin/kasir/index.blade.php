@@ -2,7 +2,7 @@
     <div class="space-y-6">
 
         <!-- Sub-Navigasi Tab: Pengaturan Kios -->
-        <div class="flex items-center gap-2 border-b border-gray-200 pb-3">
+        <div class="flex items-center gap-2 border-b border-gray-200 pb-3 overflow-x-auto no-scrollbar-mobile">
             <a href="{{ route('admin.kios.index') }}" 
                class="px-4 py-2 rounded-lg text-xs font-bold transition {{ request()->routeIs('admin.kios.*') ? 'bg-[#166534] text-white shadow-xs' : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:bg-gray-50' }}">
                 Profil Kios
@@ -87,7 +87,7 @@
         <!-- Tabel Daftar Kasir -->
         @if ($kasirs->count() > 0)
             <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
-                <div class="overflow-x-auto">
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -176,6 +176,48 @@
                             @endforeach
                         </tbody>
                     </table>
+                </div>
+
+                <!-- Tampilan Mobile: Kartu Petugas Kasir & Ramah Jempol -->
+                <div class="md:hidden divide-y divide-slate-100">
+                    @foreach ($kasirs as $kasir)
+                        <div class="p-4 space-y-3" x-data>
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-10 h-10 rounded-xl bg-[#DCFCE7]/50 text-[#166534] font-bold flex items-center justify-center uppercase shrink-0 text-xs">
+                                        {{ substr($kasir->name, 0, 2) }}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-slate-900 text-sm truncate">{{ $kasir->name }}</p>
+                                        <p class="text-[11px] font-mono text-slate-500">@<span>{{ $kasir->username }}</span></p>
+                                        <p class="text-[10px] text-slate-400 mt-0.5">Dibuat {{ $kasir->created_at ? $kasir->created_at->translatedFormat('d M Y') : '—' }}</p>
+                                    </div>
+                                </div>
+                                @if ($kasir->is_aktif)
+                                    <x-badge variant="aktif" size="sm">Aktif</x-badge>
+                                @else
+                                    <x-badge variant="nonaktif" size="sm">Nonaktif</x-badge>
+                                @endif
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2">
+                                <a href="{{ route('admin.kasir.edit', $kasir) }}"
+                                   class="min-h-[44px] rounded-xl border border-slate-200 text-xs font-bold text-slate-700 inline-flex items-center justify-center">
+                                    Ubah
+                                </a>
+                                <button type="button"
+                                        @click="$dispatch('open-modal', { name: 'modal-reset-password', data: { id: '{{ $kasir->id }}', name: '{{ addslashes($kasir->name) }}', action: '{{ route('admin.kasir.resetPassword', $kasir) }}' } })"
+                                        class="min-h-[44px] rounded-xl border border-amber-200 bg-amber-50/50 text-xs font-bold text-amber-700 inline-flex items-center justify-center">
+                                    Reset Sandi
+                                </button>
+                                <button type="button"
+                                        @click="$dispatch('open-modal', { name: 'modal-toggle-kasir', data: { id: '{{ $kasir->id }}', name: '{{ addslashes($kasir->name) }}', is_aktif: {{ $kasir->is_aktif ? 'true' : 'false' }}, action: '{{ route('admin.kasir.toggle', $kasir) }}' } })"
+                                        class="min-h-[44px] rounded-xl border text-xs font-bold inline-flex items-center justify-center {{ $kasir->is_aktif ? 'border-rose-200 bg-rose-50/50 text-rose-700' : 'border-emerald-200 bg-emerald-50/50 text-emerald-700' }}">
+                                    {{ $kasir->is_aktif ? 'Nonaktif' : 'Aktifkan' }}
+                                </button>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
 
                 <!-- Pagination -->

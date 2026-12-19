@@ -2,7 +2,7 @@
     <div class="space-y-6">
 
         <!-- Sub-Navigasi Tab: Penjualan & Shift -->
-        <div class="flex items-center gap-2 border-b border-gray-200 pb-3">
+        <div class="flex items-center gap-2 border-b border-gray-200 pb-3 overflow-x-auto no-scrollbar-mobile">
             <a href="{{ route('admin.penjualan.index') }}" 
                class="px-4 py-2 rounded-lg text-xs font-bold transition {{ request()->routeIs('admin.penjualan.*') ? 'bg-[#166534] text-white shadow-xs' : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:bg-gray-50' }}">
                 Riwayat Penjualan
@@ -45,7 +45,7 @@
                     </div>
                 </div>
                 <a href="{{ route('admin.shift.index', ['status' => 'berjalan']) }}" 
-                   class="px-3 py-1.5 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-900 text-xs font-semibold shrink-0 transition self-start sm:self-auto">
+                   class="w-full sm:w-auto min-h-[44px] md:min-h-0 inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-900 text-xs font-semibold shrink-0 transition self-start sm:self-auto">
                     Lihat Shift Aktif
                 </a>
             </div>
@@ -64,7 +64,7 @@
                            id="tanggal_mulai" 
                            name="tanggal_mulai" 
                            value="{{ $tanggalMulai }}"
-                           class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534] transition" />
+                           class="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534] transition" />
                 </div>
 
                 <!-- Filter Tanggal Selesai -->
@@ -76,7 +76,7 @@
                            id="tanggal_selesai" 
                            name="tanggal_selesai" 
                            value="{{ $tanggalSelesai }}"
-                           class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534] transition" />
+                           class="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534] transition" />
                 </div>
 
                 <!-- Filter Kasir -->
@@ -86,7 +86,7 @@
                     </label>
                     <select id="kasir_id" 
                             name="kasir_id" 
-                            class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534] transition">
+                            class="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534] transition">
                         <option value="">Semua Petugas</option>
                         @foreach ($kasirOptions as $kasir)
                             <option value="{{ $kasir->id }}" {{ (string)$kasirId === (string)$kasir->id ? 'selected' : '' }}>
@@ -103,7 +103,7 @@
                     </label>
                     <select id="status" 
                             name="status" 
-                            class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534] transition">
+                            class="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534] transition">
                         <option value="">Semua Status</option>
                         <option value="berjalan" {{ $status === 'berjalan' ? 'selected' : '' }}>Berjalan</option>
                         <option value="ditutup" {{ $status === 'ditutup' ? 'selected' : '' }}>Ditutup</option>
@@ -125,12 +125,12 @@
                     </div>
 
                     <button type="submit" 
-                            class="flex-1 py-2 px-3 rounded-lg bg-[#166534] hover:bg-[#14532D] text-xs font-semibold text-white transition text-center shadow-sm">
+                            class="flex-1 min-h-[44px] md:min-h-0 py-2 px-3 rounded-lg bg-[#166534] hover:bg-[#14532D] text-xs font-semibold text-white transition text-center shadow-sm">
                         Filter
                     </button>
                     @if (request()->hasAny(['tanggal_mulai', 'tanggal_selesai', 'kasir_id', 'status', 'hanya_selisih']))
                         <a href="{{ route('admin.shift.index') }}" 
-                           class="py-2 px-3 rounded-lg bg-white hover:bg-gray-50 border border-gray-300 text-xs font-semibold text-gray-700 transition text-center"
+                           class="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center py-2 px-3 rounded-lg bg-white hover:bg-gray-50 border border-gray-300 text-xs font-semibold text-gray-700 transition text-center"
                            title="Atur Ulang Filter">
                             &times;
                         </a>
@@ -152,7 +152,7 @@
                 </span>
             </div>
 
-            <div class="overflow-x-auto">
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">
@@ -276,6 +276,82 @@
                         @endforelse
                     </tbody>
                 </table>
+            </div>
+
+            <!-- Tampilan Mobile: Kartu Shift & Ramah Jempol -->
+            <div class="md:hidden divide-y divide-gray-100">
+                @forelse ($shiftList as $s)
+                    <div class="p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-gray-900 truncate">{{ $s->user?->name ?? 'Kasir' }}</p>
+                                <p class="text-[11px] font-mono text-gray-400">Shift #{{ $s->id }} &bull; {{ $s->durasi }}</p>
+                                <p class="text-[11px] text-gray-500 mt-0.5">
+                                    {{ \Carbon\Carbon::parse($s->waktu_buka)->timezone('Asia/Jayapura')->format('d M Y, H:i') }}
+                                    @if ($s->waktu_tutup)
+                                        s/d {{ \Carbon\Carbon::parse($s->waktu_tutup)->timezone('Asia/Jayapura')->format('H:i') }} WIT
+                                    @else
+                                        &bull; <span class="text-emerald-700 font-semibold">Aktif</span>
+                                    @endif
+                                </p>
+                            </div>
+                            <div class="flex flex-col items-end gap-1 shrink-0">
+                                @if ($s->status === 'berjalan')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                                        Berjalan
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-700 border border-gray-200">Ditutup</span>
+                                @endif
+                                @if ($s->status === 'ditutup')
+                                    @if ($s->selisih == 0)
+                                        <span class="text-[10px] font-bold text-emerald-700">Selisih Rp 0</span>
+                                    @elseif ($s->selisih < 0)
+                                        <span class="text-[10px] font-bold text-red-700">- Rp {{ number_format(abs($s->selisih), 0, ',', '.') }}</span>
+                                    @else
+                                        <span class="text-[10px] font-bold text-amber-800">+ Rp {{ number_format($s->selisih, 0, ',', '.') }}</span>
+                                    @endif
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 bg-gray-50 border border-gray-100 rounded-xl p-2.5 text-xs">
+                            <div>
+                                <span class="text-[10px] text-gray-400 block">Modal Awal</span>
+                                <span class="font-bold text-gray-900 tabular-nums">Rp {{ number_format($s->modal_awal, 0, ',', '.') }}</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-gray-400 block">Penjualan</span>
+                                <span class="font-bold text-[#166534] tabular-nums">
+                                    Rp {{ number_format($s->status === 'ditutup' ? $s->total_penjualan_tunai : $s->penjualan()->where('status', 'selesai')->sum('total'), 0, ',', '.') }}
+                                </span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-gray-400 block">Uang Seharusnya</span>
+                                <span class="font-bold tabular-nums {{ $s->status === 'ditutup' ? 'text-gray-900' : 'text-amber-700' }}">
+                                    Rp {{ number_format($s->status === 'ditutup' ? $s->uang_seharusnya : $s->uang_seharusnya_live, 0, ',', '.') }}
+                                </span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-gray-400 block">Uang Fisik</span>
+                                <span class="font-bold text-gray-900 tabular-nums">
+                                    {{ $s->status === 'ditutup' ? 'Rp ' . number_format($s->uang_fisik, 0, ',', '.') : '—' }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <a href="{{ route('admin.shift.show', $s->id) }}"
+                           class="min-h-[44px] w-full rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-xs font-bold text-gray-800 inline-flex items-center justify-center gap-1.5">
+                            <span>Lihat Detail Shift</span>
+                            <span>&rarr;</span>
+                        </a>
+                    </div>
+                @empty
+                    <div class="py-12 px-4 text-center text-gray-500 text-xs">
+                        Tidak ditemukan riwayat shift kasir pada rentang filter ini.
+                    </div>
+                @endforelse
             </div>
 
             <!-- Paginasi -->

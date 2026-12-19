@@ -157,7 +157,7 @@
                 <span class="text-xs text-gray-500">{{ $penjualanList->count() }} nota tercatat</span>
             </div>
 
-            <div class="overflow-x-auto">
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="border-b border-gray-200 bg-gray-50 text-gray-500 uppercase font-semibold text-[11px] tracking-wider">
@@ -256,6 +256,61 @@
                         @endforelse
                     </tbody>
                 </table>
+            </div>
+            <!-- Tampilan Mobile: Kartu Bertumpuk & Ramah Jempol -->
+            <div class="md:hidden divide-y divide-gray-100">
+                @forelse ($penjualanList as $p)
+                    @php $isBatal = $p->status === 'dibatalkan'; @endphp
+                    <div class="p-4 space-y-3 {{ $isBatal ? 'opacity-75 bg-gray-50/50' : '' }}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="font-mono text-xs font-bold {{ $isBatal ? 'line-through text-gray-400' : 'text-gray-900' }} truncate">{{ $p->nomor }}</p>
+                                <p class="text-[11px] text-gray-500 mt-0.5">{{ $p->waktu_transaksi->format('H:i') }} WIT &bull; {{ $p->detail->sum('jumlah') }} barang</p>
+                                @if ($isBatal)
+                                    <p class="text-[10px] text-rose-600 mt-0.5">Alasan: {{ $p->alasan_batal }}</p>
+                                @endif
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                @if ($p->metode_bayar === 'qris')
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-50 text-purple-700 border border-purple-200">QRIS</span>
+                                @else
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 text-slate-600">TUNAI</span>
+                                @endif
+                                @if ($isBatal)
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Dibatalkan</span>
+                                @else
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#DCFCE7] text-[#166534]">Selesai</span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-50 border border-gray-100 rounded-xl px-3 py-2 flex items-center justify-between">
+                            <span class="text-[11px] text-gray-500">Total Belanja</span>
+                            <span class="text-base font-black tabular-nums {{ $isBatal ? 'line-through text-gray-400' : 'text-gray-900' }}">Rp {{ number_format($p->total, 0, ',', '.') }}</span>
+                        </div>
+
+                        <div class="grid {{ ! $isBatal && $shift && $shift->status === 'berjalan' ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
+                            <a href="{{ route('kasir.penjualan.struk', $p->id) }}"
+                               target="_blank"
+                               class="min-h-[44px] rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-xs font-bold text-gray-700 inline-flex items-center justify-center gap-1.5">
+                                <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                                <span>Cetak Struk</span>
+                            </a>
+                            @if (! $isBatal && $shift && $shift->status === 'berjalan')
+                                <button type="button"
+                                        @click="openVoidModal({{ $p->id }}, '{{ $p->nomor }}', 'Rp {{ number_format($p->total, 0, ',', '.') }}')"
+                                        class="min-h-[44px] rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-bold text-rose-700 inline-flex items-center justify-center gap-1.5">
+                                    <span>Batalkan Nota</span>
+                                </button>
+                            @endif
+                        </div>
+                    </div>
+                @empty
+                    <div class="py-12 px-4 text-center text-gray-400">
+                        <p class="font-medium text-xs text-gray-600">Belum ada transaksi penjualan pada shift ini.</p>
+                        <a href="{{ route('kasir.index') }}" class="text-[#166534] font-semibold text-xs mt-2 inline-block hover:underline">Mulai Layani Transaksi di Kasir &rarr;</a>
+                    </div>
+                @endforelse
             </div>
         </div>
 

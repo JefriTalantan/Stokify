@@ -15,9 +15,9 @@
                 </p>
             </div>
 
-            <div class="flex items-center gap-2.5 shrink-0">
+            <div class="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
                 <a href="{{ route('admin.penyesuaian.opname') }}" 
-                   class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition">
+                   class="inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 px-3 sm:px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition">
                     <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                     </svg>
@@ -25,7 +25,7 @@
                 </a>
 
                 <a href="{{ route('admin.penyesuaian.create') }}" 
-                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#166534] to-[#14532D] hover:from-[#14532D] hover:to-[#14532D] text-white font-bold text-xs shadow-md shadow-[#166534]/20 transition transform hover:-translate-y-0.5 active:translate-y-0">
+                   class="inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] md:min-h-0 px-3 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#166534] to-[#14532D] hover:from-[#14532D] hover:to-[#14532D] text-white font-bold text-xs shadow-md shadow-[#166534]/20 transition transform hover:-translate-y-0.5 active:translate-y-0">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <line x1="12" y1="5" x2="12" y2="19" />
                         <line x1="5" y1="12" x2="19" y2="12" />
@@ -44,7 +44,7 @@
                            name="q" 
                            value="{{ request('q') }}" 
                            placeholder="Cari nomor nota..." 
-                           class="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
+                           class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="8" />
@@ -57,7 +57,7 @@
                 <div>
                     <select name="mode" 
                             onchange="this.form.submit()"
-                            class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition">
+                            class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition">
                         <option value="">Semua Mode</option>
                         <option value="manual" {{ request('mode') === 'manual' ? 'selected' : '' }}>Manual (Rusak/Hilang/Koreksi)</option>
                         <option value="opname" {{ request('mode') === 'opname' ? 'selected' : '' }}>Stok Opname</option>
@@ -70,7 +70,7 @@
                            name="tanggal_mulai" 
                            value="{{ request('tanggal_mulai') }}" 
                            onchange="this.form.submit()"
-                           class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
+                           class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
                 </div>
 
                 <!-- 4. Tanggal Selesai -->
@@ -79,18 +79,18 @@
                            name="tanggal_selesai" 
                            value="{{ request('tanggal_selesai') }}" 
                            onchange="this.form.submit()"
-                           class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
+                           class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
                 </div>
 
                 <!-- 5. Tombol Filter & Reset -->
                 <div class="flex items-center gap-2">
                     <button type="submit" 
-                            class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition">
+                            class="flex-1 min-h-[44px] md:min-h-0 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition">
                         Filter
                     </button>
                     @if (request()->hasAny(['q', 'mode', 'tanggal_mulai', 'tanggal_selesai']))
                         <a href="{{ route('admin.penyesuaian.index') }}" 
-                           class="py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-xs transition">
+                           class="min-h-[44px] md:min-h-0 inline-flex items-center justify-center py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-xs transition">
                             Reset
                         </a>
                     @endif
@@ -217,7 +217,7 @@
                         </div>
                         <div class="flex justify-between">
                             <span>Jumlah Barang:</span>
-                            <span class="font-semibold text-slate-800">{{ $item->detail->count() }} item</span>
+                            <span class="font-semibold text-slate-800">{{ $item->detail->count() }} barang</span>
                         </div>
                         <div class="flex justify-between">
                             <span>Total Kerugian:</span>
@@ -233,7 +233,7 @@
 
                     <div class="pt-2 border-t border-slate-100">
                         <a href="{{ route('admin.penyesuaian.show', $item) }}" 
-                           class="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center gap-1 border border-slate-200 transition">
+                           class="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center gap-1 border border-slate-200 transition">
                             <span>Lihat Detail Nota</span>
                             <span>&rarr;</span>
                         </a>

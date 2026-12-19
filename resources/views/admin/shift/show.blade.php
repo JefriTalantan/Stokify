@@ -193,7 +193,7 @@
                 </span>
             </div>
 
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto table-sticky-mobile">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">

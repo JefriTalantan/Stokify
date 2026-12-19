@@ -8,7 +8,7 @@
     }">
         
         <!-- Sub-Navigasi Tab: Barang Masuk & Supplier -->
-        <div class="flex items-center gap-2 border-b border-gray-200 pb-3">
+        <div class="flex items-center gap-2 border-b border-gray-200 pb-3 overflow-x-auto no-scrollbar-mobile">
             <a href="{{ route('admin.barang-masuk.index') }}" 
                class="px-4 py-2 rounded-lg text-xs font-bold transition {{ request()->routeIs('admin.barang-masuk.*') ? 'bg-[#166534] text-white shadow-xs' : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:bg-gray-50' }}">
                 Riwayat Pasokan Masuk
@@ -90,7 +90,7 @@
         <!-- Tabel Daftar Supplier -->
         @if ($supplierList->count() > 0)
             <div class="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
-                <div class="overflow-x-auto">
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left text-xs text-slate-600">
                         <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/80">
                             <tr>
@@ -185,6 +185,47 @@
                             @endforeach
                         </tbody>
                     </table>
+                </div>
+
+                <!-- Tampilan Mobile: Kartu Bertumpuk & Ramah Jempol -->
+                <div class="md:hidden divide-y divide-slate-100">
+                    @foreach ($supplierList as $supplier)
+                        <div class="p-4 space-y-3 {{ ! $supplier->is_aktif ? 'bg-slate-50/60 opacity-80' : '' }}">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-slate-900 truncate">{{ $supplier->nama }}</p>
+                                    <p class="text-[11px] font-mono text-slate-500 mt-0.5">{{ $supplier->no_telepon ?: 'Tanpa nomor telepon' }}</p>
+                                </div>
+                                <x-badge :variant="$supplier->is_aktif ? 'green' : 'red'" size="sm">
+                                    {{ $supplier->is_aktif ? 'Aktif' : 'Nonaktif' }}
+                                </x-badge>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                <div class="col-span-2">
+                                    <span class="text-[10px] text-slate-400 block">Alamat</span>
+                                    <span class="text-slate-700">{{ $supplier->alamat ?: '—' }}</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-slate-400 block">Barang Masuk</span>
+                                    <span class="font-bold text-slate-900">{{ $supplier->barang_masuk_count }} nota</span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button"
+                                        @click="editData = { id: {{ $supplier->id }}, nama: '{{ addslashes($supplier->nama) }}', no_telepon: '{{ addslashes($supplier->no_telepon ?? '') }}', alamat: '{{ addslashes($supplier->alamat ?? '') }}', action: '{{ route('admin.supplier.update', $supplier) }}' }; editModalOpen = true"
+                                        class="min-h-[44px] rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 inline-flex items-center justify-center gap-1.5">
+                                    <span>Ubah</span>
+                                </button>
+                                <button type="button"
+                                        @click="toggleData = { id: {{ $supplier->id }}, nama: '{{ addslashes($supplier->nama) }}', is_aktif: {{ $supplier->is_aktif ? 'true' : 'false' }}, count: {{ $supplier->barang_masuk_count }}, action: '{{ route('admin.supplier.toggle', $supplier) }}' }; toggleModalOpen = true"
+                                        class="min-h-[44px] rounded-xl border text-xs font-bold inline-flex items-center justify-center {{ $supplier->is_aktif ? 'border-amber-200 bg-amber-50/50 text-amber-700' : 'border-emerald-200 bg-emerald-50/50 text-emerald-700' }}">
+                                    <span>{{ $supplier->is_aktif ? 'Nonaktifkan' : 'Aktifkan' }}</span>
+                                </button>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
 
                 <!-- Pagination -->

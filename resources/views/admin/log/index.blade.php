@@ -7,6 +7,7 @@
     </x-slot>
 
     <div x-data="{ 
+            filterSheetOpen: false,
             showModal: false, 
             modalTitle: '', 
             modalUser: '', 
@@ -204,25 +205,25 @@
         class="space-y-6">
 
         <!-- Sub-Navigasi Tab: Pengaturan Kios -->
-        <div class="flex items-center gap-2 border-b border-gray-200 pb-3">
+        <div class="flex items-center gap-2 border-b border-gray-200 pb-3 overflow-x-auto no-scrollbar-mobile">
             <a href="{{ route('admin.kios.index') }}" 
-               class="px-4 py-2 rounded-lg text-xs font-bold transition {{ request()->routeIs('admin.kios.*') ? 'bg-[#166534] text-white shadow-xs' : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:bg-gray-50' }}">
+               class="whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-xs font-bold transition {{ request()->routeIs('admin.kios.*') ? 'bg-[#166534] text-white shadow-xs' : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:bg-gray-50' }}">
                 Profil Kios
             </a>
             <a href="{{ route('admin.kasir.index') }}" 
-               class="px-4 py-2 rounded-lg text-xs font-bold transition {{ request()->routeIs('admin.kasir.*') ? 'bg-[#166534] text-white shadow-xs' : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:bg-gray-50' }}">
+               class="whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-xs font-bold transition {{ request()->routeIs('admin.kasir.*') ? 'bg-[#166534] text-white shadow-xs' : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:bg-gray-50' }}">
                 Kelola Kasir
             </a>
             <a href="{{ route('admin.log.index') }}" 
-               class="px-4 py-2 rounded-lg text-xs font-bold transition {{ request()->routeIs('admin.log.*') ? 'bg-[#166534] text-white shadow-xs' : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:bg-gray-50' }}">
+               class="whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-xs font-bold transition {{ request()->routeIs('admin.log.*') ? 'bg-[#166534] text-white shadow-xs' : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:bg-gray-50' }}">
                 Log Aktivitas
             </a>
         </div>
 
         <x-flash-message />
 
-        <!-- Filter Bar -->
-        <div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-5 shadow-sm">
+        <!-- Filter Bar (Desktop) -->
+        <div class="hidden md:block bg-white border border-gray-200 rounded-xl p-4 sm:p-5 shadow-sm">
             <form method="GET" action="{{ route('admin.log.index') }}" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
                     <!-- Tanggal Mulai -->
@@ -314,6 +315,94 @@
             </form>
         </div>
 
+        <!-- Bar Pencarian Menempel & Tombol Filter (Khusus HP < md) -->
+        @php
+            $logFilterCount = (int) request()->filled('tanggal_mulai') + (int) request()->filled('tanggal_selesai') + (int) filled($selectedUserId) + (int) filled($selectedKategori);
+        @endphp
+        <div class="md:hidden sticky top-16 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2.5 bg-[#F6F7F5]/95 backdrop-blur-xs border-b border-gray-200/80">
+            <div class="flex items-center gap-2">
+                <form method="GET" action="{{ route('admin.log.index') }}" class="flex-1 relative">
+                    @if ($tanggalMulai) <input type="hidden" name="tanggal_mulai" value="{{ $tanggalMulai }}"> @endif
+                    @if ($tanggalSelesai) <input type="hidden" name="tanggal_selesai" value="{{ $tanggalSelesai }}"> @endif
+                    @if ($selectedUserId) <input type="hidden" name="user_id" value="{{ $selectedUserId }}"> @endif
+                    @if ($selectedKategori) <input type="hidden" name="kategori_aksi" value="{{ $selectedKategori }}"> @endif
+                    <input type="text"
+                           name="q"
+                           value="{{ $searchQuery }}"
+                           placeholder="Cari deskripsi log..."
+                           class="w-full min-h-[44px] bg-white border border-gray-200 rounded-xl pl-10 pr-4 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534] shadow-2xs" />
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </div>
+                </form>
+                <button type="button"
+                        @click="filterSheetOpen = true"
+                        class="min-h-[44px] px-3.5 rounded-xl border bg-white text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs shrink-0 {{ $logFilterCount > 0 ? 'border-[#166534] text-[#166534] bg-[#DCFCE7]/30' : 'border-gray-200 text-gray-700' }}">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                    <span>Filter</span>
+                    @if ($logFilterCount > 0)
+                        <span class="w-5 h-5 rounded-full bg-[#166534] text-white text-[10px] inline-flex items-center justify-center">{{ $logFilterCount }}</span>
+                    @endif
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Sheet Filter Log (Khusus HP < md) -->
+        <div x-show="filterSheetOpen" x-cloak class="md:hidden fixed inset-0 z-50 flex items-end">
+            <div @click="filterSheetOpen = false" x-transition.opacity class="fixed inset-0 bg-black/50 backdrop-blur-xs"></div>
+            <div x-show="filterSheetOpen"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="translate-y-full"
+                 x-transition:enter-end="translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="translate-y-0"
+                 x-transition:leave-end="translate-y-full"
+                 class="relative w-full bg-white rounded-t-3xl p-5 pb-safe shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+                <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1"></div>
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-black text-gray-900">Filter Log Aktivitas</h3>
+                    <button type="button" @click="filterSheetOpen = false" class="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center text-gray-500">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <form method="GET" action="{{ route('admin.log.index') }}" class="space-y-4">
+                    @if ($searchQuery) <input type="hidden" name="q" value="{{ $searchQuery }}"> @endif
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1.5">Dari Tanggal</label>
+                            <input type="date" name="tanggal_mulai" value="{{ $tanggalMulai }}" class="w-full min-h-[44px] rounded-xl border border-gray-200 px-3 text-xs text-gray-900 focus:border-[#166534] focus:ring-1 focus:ring-[#166534]" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1.5">Sampai Tanggal</label>
+                            <input type="date" name="tanggal_selesai" value="{{ $tanggalSelesai }}" class="w-full min-h-[44px] rounded-xl border border-gray-200 px-3 text-xs text-gray-900 focus:border-[#166534] focus:ring-1 focus:ring-[#166534]" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">Pengguna</label>
+                        <select name="user_id" class="w-full min-h-[44px] rounded-xl border border-gray-200 px-3.5 text-sm text-gray-900 focus:border-[#166534] focus:ring-1 focus:ring-[#166534]">
+                            <option value="">Semua Pengguna</option>
+                            @foreach ($users as $u)
+                                <option value="{{ $u->id }}" {{ $selectedUserId == $u->id ? 'selected' : '' }}>{{ $u->name }} ({{ ucfirst($u->role) }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">Kelompok Aksi</label>
+                        <select name="kategori_aksi" class="w-full min-h-[44px] rounded-xl border border-gray-200 px-3.5 text-sm text-gray-900 focus:border-[#166534] focus:ring-1 focus:ring-[#166534]">
+                            <option value="">Semua Kelompok</option>
+                            @foreach ($kategoriList as $key => $label)
+                                <option value="{{ $key }}" {{ $selectedKategori == $key ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 pt-2">
+                        <a href="{{ route('admin.log.index') }}" class="min-h-[44px] rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-700 inline-flex items-center justify-center">Reset</a>
+                        <button type="submit" class="min-h-[44px] rounded-xl bg-[#166534] text-white text-xs font-bold shadow-sm">Terapkan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <!-- Tabel Log Aktivitas -->
         <div class="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
             @if ($logs->isEmpty())
@@ -324,7 +413,7 @@
                     </x-empty-state>
                 </div>
             @else
-                <div class="overflow-x-auto">
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left text-xs text-gray-700">
                         <thead class="bg-gray-50 text-gray-600 uppercase font-bold tracking-wider text-[11px] border-b border-gray-200">
                             <tr>
@@ -416,6 +505,66 @@
                             @endforeach
                         </tbody>
                     </table>
+                </div>
+
+                <!-- Tampilan Kartu Log Khusus HP -->
+                <div class="md:hidden divide-y divide-gray-100">
+                    @foreach ($logs as $log)
+                        @php
+                            $prefix = explode('.', $log->aksi)[0] ?? 'lainnya';
+                            $badgeColor = match($prefix) {
+                                'barang', 'kategori' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                                'barang_masuk' => 'bg-blue-50 text-blue-800 border-blue-200',
+                                'penyesuaian' => 'bg-amber-50 text-amber-800 border-amber-200',
+                                'shift' => 'bg-purple-50 text-purple-800 border-purple-200',
+                                'penjualan' => 'bg-lime-50 text-lime-800 border-lime-200',
+                                'laporan' => 'bg-teal-50 text-teal-800 border-teal-200',
+                                'analisis' => 'bg-violet-50 text-violet-800 border-violet-200',
+                                'kios' => 'bg-sky-50 text-sky-800 border-sky-200',
+                                'supplier' => 'bg-indigo-50 text-indigo-800 border-indigo-200',
+                                default => 'bg-gray-100 text-gray-800 border-gray-200'
+                            };
+                            $hasDiff = !empty($log->data_lama_masked) || !empty($log->data_baru_masked);
+                            $waktuLog = \Carbon\Carbon::parse($log->created_at)->timezone('Asia/Jayapura')->format('d/m/Y H:i:s');
+                            $logJson = [
+                                'id' => $log->id,
+                                'aksi' => $log->aksi,
+                                'deskripsi' => $log->deskripsi,
+                                'user' => $log->user ? ['name' => $log->user->name] : null,
+                                'waktu_formatted' => $waktuLog,
+                                'data_lama_masked' => $log->data_lama_masked,
+                                'data_baru_masked' => $log->data_baru_masked,
+                            ];
+                        @endphp
+                        <div class="p-4 space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-xs font-bold text-gray-900">{{ $log->user?->name ?? 'Sistem' }}</span>
+                                        @if ($log->user)
+                                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 uppercase font-semibold">{{ $log->user->role }}</span>
+                                        @endif
+                                    </div>
+                                    <p class="text-[11px] font-mono text-gray-500 mt-0.5">{{ $waktuLog }}</p>
+                                </div>
+                                <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $badgeColor }}">
+                                    {{ $log->aksi }}
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-800 leading-relaxed break-words">{{ $log->deskripsi }}</p>
+                            @if ($hasDiff)
+                                <button type="button"
+                                        @click="openDiff({{ json_encode($logJson) }})"
+                                        class="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 text-xs font-semibold transition">
+                                    <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                    <span>Lihat Perubahan</span>
+                                </button>
+                            @endif
+                        </div>
+                    @endforeach
                 </div>
 
                 <!-- Pagination -->
@@ -567,7 +716,8 @@
                                 </div>
 
                                 <div class="border border-gray-200 rounded-xl overflow-hidden shadow-xs">
-                                    <table class="w-full text-left text-xs border-collapse">
+                                    <div class="overflow-x-auto table-sticky-mobile">
+                                        <table class="w-full text-left text-xs border-collapse">
                                         <thead>
                                             <tr class="bg-gray-100/80 border-b border-gray-200 text-gray-700 font-bold text-[11px] uppercase tracking-wider">
                                                 <th class="py-2.5 px-3.5">Kolom</th>
@@ -596,6 +746,7 @@
                                             </template>
                                         </tbody>
                                     </table>
+                                    </div>
                                 </div>
                             </div>
                         </template>

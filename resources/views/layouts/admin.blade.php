@@ -31,7 +31,7 @@
     <div class="min-h-screen flex flex-col lg:flex-row bg-[#F6F7F5]">
         
         <!-- Mobile Header Bar -->
-        <header class="lg:hidden bg-white border-b border-gray-200 text-gray-900 px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-xs">
+        <header class="lg:hidden bg-white border-b border-gray-200 text-gray-900 px-4 py-2.5 flex items-center justify-between sticky top-0 z-40 shadow-xs">
             <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg bg-[#166534] text-white flex items-center justify-center font-black text-sm">
                     S
@@ -46,7 +46,7 @@
 
             <div class="flex items-center gap-1.5">
                 <x-notification-lonceng role="admin" />
-                <button @click="sidebarOpen = true" type="button" class="p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition" aria-label="Buka Menu Navigasi">
+                <button @click="sidebarOpen = true" type="button" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition" aria-label="Buka Menu Navigasi">
                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <line x1="3" y1="12" x2="21" y2="12" />
                         <line x1="3" y1="6" x2="21" y2="6" />

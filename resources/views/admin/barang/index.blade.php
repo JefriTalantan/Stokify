@@ -1,11 +1,12 @@
 <x-layouts.admin title="Master Data Barang">
     <div class="space-y-6" x-data="{ 
         toggleModalOpen: false, 
+        filterSheetOpen: false,
         toggleData: { id: '', nama: '', kode: '', is_aktif: true, action: '' }
     }">
         
         <!-- Sub-Navigasi Tab: Data Barang & Kategori -->
-        <div class="flex items-center gap-2 border-b border-gray-200 pb-3">
+        <div class="flex items-center gap-2 border-b border-gray-200 pb-3 overflow-x-auto no-scrollbar-mobile">
             <a href="{{ route('admin.barang.index') }}" 
                class="px-4 py-2 rounded-lg text-xs font-bold transition {{ request()->routeIs('admin.barang.*') ? 'bg-[#166534] text-white shadow-xs' : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:bg-gray-50' }}">
                 Katalog Barang
@@ -50,8 +51,8 @@
             </div>
         </div>
 
-        <!-- Filter & Search Bar Panel -->
-        <div class="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
+        <!-- Filter & Search Bar Panel (Desktop/Tablet) -->
+        <div class="hidden md:block bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
             <form method="GET" action="{{ route('admin.barang.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <!-- 1. Pencarian Kode / Nama -->
                 <div class="lg:col-span-2 relative">
@@ -114,6 +115,94 @@
                     @endif
                 </div>
             </form>
+        </div>
+
+        <!-- Bar Pencarian Menempel & Tombol Filter (Khusus HP < md) -->
+        @php
+            $barangFilterCount = (int) filled($kategoriId) + (int) filled($status) + (int) ($menipis === '1' || $menipis === 'true');
+        @endphp
+        <div class="md:hidden sticky top-16 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2.5 bg-[#F6F7F5]/95 backdrop-blur-xs border-b border-slate-200/70">
+            <div class="flex items-center gap-2">
+                <form method="GET" action="{{ route('admin.barang.index') }}" class="flex-1 relative">
+                    @if ($kategoriId) <input type="hidden" name="kategori_id" value="{{ $kategoriId }}"> @endif
+                    @if ($status) <input type="hidden" name="status" value="{{ $status }}"> @endif
+                    @if ($menipis === '1' || $menipis === 'true') <input type="hidden" name="menipis" value="1"> @endif
+                    <input type="text"
+                           name="q"
+                           value="{{ $search }}"
+                           placeholder="Cari nama atau kode barang..."
+                           class="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-800 placeholder-slate-400 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] shadow-2xs" />
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                    </div>
+                </form>
+                <button type="button"
+                        @click="filterSheetOpen = true"
+                        class="min-h-[44px] px-3.5 rounded-xl border bg-white text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs shrink-0 {{ $barangFilterCount > 0 ? 'border-[#166534] text-[#166534] bg-[#DCFCE7]/30' : 'border-slate-200 text-slate-700' }}">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
+                    <span>Filter</span>
+                    @if ($barangFilterCount > 0)
+                        <span class="w-5 h-5 rounded-full bg-[#166534] text-white text-[10px] inline-flex items-center justify-center">{{ $barangFilterCount }}</span>
+                    @endif
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Sheet Filter Barang (Khusus HP < md) -->
+        <div x-show="filterSheetOpen" x-cloak class="md:hidden fixed inset-0 z-50 flex items-end">
+            <div @click="filterSheetOpen = false" x-transition.opacity class="fixed inset-0 bg-black/50 backdrop-blur-xs"></div>
+            <div x-show="filterSheetOpen"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="translate-y-full"
+                 x-transition:enter-end="translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="translate-y-0"
+                 x-transition:leave-end="translate-y-full"
+                 class="relative w-full bg-white rounded-t-3xl p-5 pb-safe shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+                <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto -mt-1"></div>
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-black text-slate-900">Filter Katalog Barang</h3>
+                    <button type="button" @click="filterSheetOpen = false" class="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center text-slate-500">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <form method="GET" action="{{ route('admin.barang.index') }}" class="space-y-4">
+                    @if ($search) <input type="hidden" name="q" value="{{ $search }}"> @endif
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Kategori</label>
+                        <select name="kategori_id" class="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 focus:border-[#166534] focus:ring-1 focus:ring-[#166534]">
+                            <option value="">Semua Kategori</option>
+                            @foreach ($kategoriList as $kat)
+                                <option value="{{ $kat->id }}" {{ (string) $kategoriId === (string) $kat->id ? 'selected' : '' }}>{{ $kat->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Status Barang</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            @foreach (['' => 'Semua', 'aktif' => 'Aktif', 'nonaktif' => 'Nonaktif'] as $val => $lbl)
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="status" value="{{ $val }}" {{ (string) $status === (string) $val ? 'checked' : '' }} class="peer sr-only">
+                                    <span class="min-h-[44px] px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 flex items-center justify-center peer-checked:bg-[#166534] peer-checked:text-white peer-checked:border-[#166534] transition">{{ $lbl }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                    <label class="min-h-[44px] px-3.5 rounded-xl border border-rose-200 bg-rose-50/70 flex items-center gap-2.5 cursor-pointer text-xs font-bold text-rose-800">
+                        <input type="checkbox" name="menipis" value="1" {{ $menipis === '1' || $menipis === 'true' ? 'checked' : '' }} class="rounded border-rose-300 text-rose-600 focus:ring-rose-500 w-4 h-4">
+                        <span>Tampilkan Stok Menipis Saja</span>
+                    </label>
+                    <div class="grid grid-cols-2 gap-2.5 pt-2">
+                        <a href="{{ route('admin.barang.index') }}" class="min-h-[44px] rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 inline-flex items-center justify-center">Reset</a>
+                        <button type="submit" class="min-h-[44px] rounded-xl bg-[#166534] text-white text-xs font-bold shadow-sm">Terapkan</button>
+                    </div>
+                </form>
+            </div>
         </div>
 
         <!-- Tabel / Daftar Barang -->
@@ -284,19 +373,19 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-center justify-end gap-2 pt-1">
+                            <div class="grid grid-cols-3 gap-2 pt-1">
                                 <a href="{{ route('admin.barang.show', $barang) }}" 
-                                   class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                                   class="min-h-[44px] px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 inline-flex items-center justify-center">
                                     Riwayat
                                 </a>
                                 <a href="{{ route('admin.barang.edit', $barang) }}" 
-                                   class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                                   class="min-h-[44px] px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 inline-flex items-center justify-center">
                                     Ubah
                                 </a>
                                 <button type="button" 
                                         @click="toggleData = { id: {{ $barang->id }}, nama: '{{ addslashes($barang->nama) }}', kode: '{{ $barang->kode }}', is_aktif: {{ $barang->is_aktif ? 'true' : 'false' }}, action: '{{ route('admin.barang.toggle', $barang) }}' }; toggleModalOpen = true"
-                                        class="px-3 py-1.5 rounded-lg border text-xs font-semibold {{ $barang->is_aktif ? 'border-amber-200 text-amber-700 hover:bg-amber-50' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50' }}">
-                                    {{ $barang->is_aktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                                        class="min-h-[44px] px-2 rounded-xl border text-xs font-bold inline-flex items-center justify-center {{ $barang->is_aktif ? 'border-amber-200 text-amber-700 bg-amber-50/50 hover:bg-amber-50' : 'border-emerald-200 text-emerald-700 bg-emerald-50/50 hover:bg-emerald-50' }}">
+                                    {{ $barang->is_aktif ? 'Nonaktif' : 'Aktifkan' }}
                                 </button>
                             </div>
                         </div>

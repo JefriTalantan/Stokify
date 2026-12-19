@@ -8,7 +8,7 @@
     }">
         
         <!-- Sub-Navigasi Tab: Data Barang & Kategori -->
-        <div class="flex items-center gap-2 border-b border-gray-200 pb-3">
+        <div class="flex items-center gap-2 border-b border-gray-200 pb-3 overflow-x-auto no-scrollbar-mobile">
             <a href="{{ route('admin.barang.index') }}" 
                class="px-4 py-2 rounded-lg text-xs font-bold transition {{ request()->routeIs('admin.barang.*') ? 'bg-[#166534] text-white shadow-xs' : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:bg-gray-50' }}">
                 Katalog Barang
@@ -80,7 +80,7 @@
         <!-- Tabel Daftar Kategori -->
         @if ($kategoriList->count() > 0)
             <div class="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
-                <div class="overflow-x-auto">
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left text-xs text-slate-600">
                         <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/80">
                             <tr>
@@ -138,6 +138,45 @@
                             @endforeach
                         </tbody>
                     </table>
+                </div>
+
+                <!-- Tampilan Mobile: Kartu Bertumpuk & Ramah Jempol -->
+                <div class="md:hidden divide-y divide-slate-100">
+                    @foreach ($kategoriList as $kategori)
+                        <div class="p-4 space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="w-9 h-9 rounded-xl bg-[#DCFCE7]/50 text-[#166534] flex items-center justify-center shrink-0">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-bold text-slate-900 truncate">{{ $kategori->nama }}</p>
+                                        <p class="text-[11px] text-slate-400">Dibuat {{ $kategori->created_at->translatedFormat('d M Y, H:i') }}</p>
+                                    </div>
+                                </div>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 {{ $kategori->barang_count > 0 ? 'bg-slate-100 text-slate-800' : 'bg-slate-50 text-slate-400' }}">
+                                    {{ $kategori->barang_count }} barang
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button"
+                                        @click="editData = { id: {{ $kategori->id }}, nama: '{{ addslashes($kategori->nama) }}', action: '{{ route('admin.kategori.update', $kategori) }}' }; editModalOpen = true"
+                                        class="min-h-[44px] rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 inline-flex items-center justify-center gap-1.5">
+                                    <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                    <span>Ubah</span>
+                                </button>
+                                <button type="button"
+                                        @click="deleteData = { id: {{ $kategori->id }}, nama: '{{ addslashes($kategori->nama) }}', count: {{ $kategori->barang_count }}, action: '{{ route('admin.kategori.destroy', $kategori) }}' }; deleteModalOpen = true"
+                                        class="min-h-[44px] rounded-xl border border-rose-200 bg-rose-50/50 text-xs font-bold text-rose-700 hover:bg-rose-50 inline-flex items-center justify-center gap-1.5">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                    <span>Hapus</span>
+                                </button>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
 
                 <!-- Pagination -->

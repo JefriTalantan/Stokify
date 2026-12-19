@@ -22,7 +22,7 @@
             </div>
             <div>
                 <h3 class="text-xs font-semibold text-gray-700 uppercase tracking-wider">Periode Laporan</h3>
-                <div class="flex items-center gap-2 mt-0.5">
+                <div class="flex flex-wrap items-center gap-2 mt-0.5">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <span class="w-1.5 h-1.5 rounded-full {{ $periode->isBerjalan ? 'bg-emerald-600 animate-pulse' : 'bg-gray-400' }}"></span>
                         {{ $periode->label }}
@@ -36,7 +36,7 @@
             <div class="shrink-0">
                 <a href="{{ $pdfUrl }}" 
                    target="_blank"
-                   class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-sm transition active:scale-95">
+                   class="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] md:min-h-0 px-4 py-2 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-sm transition active:scale-95">
                     <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
@@ -53,7 +53,7 @@
             <label class="cursor-pointer">
                 <input type="radio" name="jenis" value="harian" x-model="jenis" class="sr-only">
                 <span :class="jenis === 'harian' ? 'bg-[#166534] text-white border-[#166534] shadow-sm font-semibold' : 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200'"
-                      class="inline-block px-3.5 py-1.5 rounded-lg border text-xs transition">
+                      class="inline-flex items-center justify-center min-h-[44px] md:min-h-0 md:inline-block px-3.5 py-1.5 rounded-lg border text-xs transition">
                     Harian
                 </span>
             </label>
@@ -61,7 +61,7 @@
             <label class="cursor-pointer">
                 <input type="radio" name="jenis" value="mingguan" x-model="jenis" class="sr-only">
                 <span :class="jenis === 'mingguan' ? 'bg-[#166534] text-white border-[#166534] shadow-sm font-semibold' : 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200'"
-                      class="inline-block px-3.5 py-1.5 rounded-lg border text-xs transition">
+                      class="inline-flex items-center justify-center min-h-[44px] md:min-h-0 md:inline-block px-3.5 py-1.5 rounded-lg border text-xs transition">
                     Mingguan
                 </span>
             </label>
@@ -69,7 +69,7 @@
             <label class="cursor-pointer">
                 <input type="radio" name="jenis" value="bulanan" x-model="jenis" class="sr-only">
                 <span :class="jenis === 'bulanan' ? 'bg-[#166534] text-white border-[#166534] shadow-sm font-semibold' : 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200'"
-                      class="inline-block px-3.5 py-1.5 rounded-lg border text-xs transition">
+                      class="inline-flex items-center justify-center min-h-[44px] md:min-h-0 md:inline-block px-3.5 py-1.5 rounded-lg border text-xs transition">
                     Bulanan
                 </span>
             </label>
@@ -77,7 +77,7 @@
             <label class="cursor-pointer">
                 <input type="radio" name="jenis" value="kustom" x-model="jenis" class="sr-only">
                 <span :class="jenis === 'kustom' ? 'bg-[#166534] text-white border-[#166534] shadow-sm font-semibold' : 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200'"
-                      class="inline-block px-3.5 py-1.5 rounded-lg border text-xs transition">
+                      class="inline-flex items-center justify-center min-h-[44px] md:min-h-0 md:inline-block px-3.5 py-1.5 rounded-lg border text-xs transition">
                     Kustom (Rentang)
                 </span>
             </label>
@@ -92,7 +92,7 @@
                        name="tanggal_harian" 
                        value="{{ $periode->tanggalHarian ?? $today }}" 
                        max="{{ $today }}"
-                       class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
+                       class="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
             </div>
 
             <!-- Mingguan -->
@@ -102,7 +102,7 @@
                        name="tanggal_mingguan" 
                        value="{{ $periode->tanggalMingguan ?? $today }}" 
                        max="{{ $today }}"
-                       class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
+                       class="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
                 <span class="text-[11px] text-gray-500 block">Periode: Senin s/d Minggu</span>
             </div>
 
@@ -110,7 +110,7 @@
             <div x-show="jenis === 'bulanan'" class="contents">
                 <div class="space-y-1">
                     <label class="block text-xs font-medium text-gray-700">Bulan</label>
-                    <select name="bulan" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
+                    <select name="bulan" class="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
                         @for($m = 1; $m <= 12; $m++)
                             <option value="{{ $m }}" {{ ($periode->bulan ?? \Carbon\Carbon::today('Asia/Jayapura')->month) == $m ? 'selected' : '' }}>
                                 {{ \App\ValueObjects\PeriodeLaporan::getNamaBulanIndonesia($m) }}
@@ -121,7 +121,7 @@
 
                 <div class="space-y-1">
                     <label class="block text-xs font-medium text-gray-700">Tahun</label>
-                    <select name="tahun" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
+                    <select name="tahun" class="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
                         @for($y = $currentYear; $y >= $currentYear - 4; $y--)
                             <option value="{{ $y }}" {{ ($periode->tahun ?? $currentYear) == $y ? 'selected' : '' }}>
                                 {{ $y }}
@@ -139,7 +139,7 @@
                            name="tanggal_kustom_mulai" 
                            value="{{ $periode->tanggalKustomMulai ?? \Carbon\Carbon::today('Asia/Jayapura')->subDays(7)->toDateString() }}" 
                            max="{{ $today }}"
-                           class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
+                           class="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
                 </div>
                 <div class="space-y-1">
                     <label class="block text-xs font-medium text-gray-700">Tanggal Akhir</label>
@@ -147,7 +147,7 @@
                            name="tanggal_kustom_akhir" 
                            value="{{ $periode->tanggalKustomAkhir ?? $today }}" 
                            max="{{ $today }}"
-                           class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
+                           class="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
                 </div>
             </div>
 
@@ -159,12 +159,12 @@
                            name="q" 
                            value="{{ $filters['q'] ?? '' }}" 
                            placeholder="Nama atau kode..."
-                           class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
+                           class="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
                 </div>
 
                 <div class="space-y-1">
                     <label class="block text-xs font-medium text-gray-700">Kategori</label>
-                    <select name="kategori_id" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
+                    <select name="kategori_id" class="w-full min-h-[44px] md:min-h-0 px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534]">
                         <option value="">Semua Kategori</option>
                         @if($kategoriOptions)
                             @foreach($kategoriOptions as $kat)
@@ -180,7 +180,7 @@
             <!-- Tombol Submit Filter -->
             <div class="flex items-end pt-1">
                 <button type="submit" 
-                        class="w-full sm:w-auto px-4 py-2 rounded-lg bg-[#166534] hover:bg-[#14532D] text-xs font-semibold text-white transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
+                        class="w-full sm:w-auto min-h-[44px] md:min-h-0 px-4 py-2 rounded-lg bg-[#166534] hover:bg-[#14532D] text-xs font-semibold text-white transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
                     <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
                     </svg>
