@@ -1,4 +1,8 @@
 <x-landing-layout>
+    @php
+        $pengaturanLanding = \App\Models\PengaturanLangganan::ambil();
+        $paketLanding = $pengaturanLanding->daftarPaket();
+    @endphp
 
     <!-- HERO SECTION -->
     <section id="beranda" class="relative overflow-hidden bg-[#F6F7F5] min-h-[600px] lg:min-h-[660px] flex items-center pt-8 pb-16 lg:pt-12 lg:pb-20">
@@ -7,7 +11,7 @@
         <div class="hidden lg:block absolute inset-y-0 right-0 w-[50%] xl:w-[52%] h-full pointer-events-none z-0 overflow-hidden">
             @if (file_exists(public_path('images/kios-hero.jpg')))
                 <img src="{{ asset('images/kios-hero.jpg') }}?v={{ filemtime(public_path('images/kios-hero.jpg')) }}" 
-                     alt="Interior Kios Modern" 
+                     alt="Interior Toko dan Usaha Ritel Modern" 
                      class="w-full h-full object-cover object-center"
                      loading="lazy"
                      width="800"
@@ -28,25 +32,25 @@
                     <!-- Tag Pill Atas (Gaya Forest) -->
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#166534]/10 border border-[#166534]/30 text-xs font-semibold text-[#166534] w-fit shadow-2xs">
                         <span class="w-2 h-2 rounded-full bg-[#166534]"></span>
-                        <span class="tracking-wide uppercase text-[11px] font-bold">SISTEM INFORMASI MANAJEMEN KIOS MULTI-TENANT</span>
+                        <span class="tracking-wide uppercase text-[11px] font-bold">SISTEM KASIR & MANAJEMEN STOK USAHA</span>
                     </div>
 
-                    <!-- Main Headline Sesuai Spesifikasi -->
+                    <!-- Main Headline -->
                     <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-[#111827] tracking-tight leading-[1.12]">
-                        Kelola Kios Lebih Rapi, <br>
+                        Kelola Usaha Lebih Rapi, <br>
                         <span class="text-[#166534]">Stok Selalu Akurat</span>
                     </h1>
 
                     <!-- Deskripsi Pengantar Resmi -->
                     <p class="text-base sm:text-lg text-[#14532D] max-w-xl leading-relaxed">
-                        Kasir cepat, stok otomatis, dan laporan siap cetak dalam satu aplikasi untuk kios Anda.
+                        Kasir cepat, scan barcode, QRIS, stok otomatis, dan laporan siap cetak dalam satu aplikasi untuk toko, minimarket, hingga usaha ritel Anda.
                     </p>
 
-                    <!-- Tombol Aksi Hero (Daftar Kios Gratis & Lihat Fitur) -->
+                    <!-- Tombol Aksi Hero (Coba Gratis & Lihat Fitur) -->
                     <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-md">
                         <a href="{{ route('register') }}" 
                            class="min-h-[44px] px-8 py-3.5 bg-[#166534] hover:bg-[#14532D] text-[#DCFCE7] text-xs font-bold rounded-full shadow-sm hover:shadow transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-center border border-[#166534]">
-                            <span>Daftar Kios Gratis</span>
+                            <span>Coba Gratis {{ $pengaturanLanding->hari_trial }} Hari</span>
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
                                 <polyline points="12 5 19 12 12 19"></polyline>
@@ -58,12 +62,12 @@
                         </a>
                     </div>
 
-                    <!-- Keterangan Jujur Target Pengguna -->
-                    <div class="flex items-center gap-2.5 pt-1 text-xs text-[#4B5563]">
-                        <svg class="w-4 h-4 text-[#166534]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <!-- Keterangan Target Pengguna -->
+                    <div class="flex items-start sm:items-center gap-2.5 pt-1 text-xs text-[#4B5563]">
+                        <svg class="w-4 h-4 text-[#166534] shrink-0 mt-0.5 sm:mt-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                         </svg>
-                        <span>Dirancang khusus untuk kios sembako, kelontong, dan toko mandiri.</span>
+                        <span>Cocok untuk toko kelontong, minimarket, swalayan mandiri, hingga usaha ritel dengan banyak kasir.</span>
                     </div>
 
                     <!-- Foto Versi Mobile -->
@@ -71,7 +75,7 @@
                         <div class="w-full h-60 sm:h-72 rounded-3xl overflow-hidden relative shadow-md">
                             @if (file_exists(public_path('images/kios-hero.jpg')))
                                 <img src="{{ asset('images/kios-hero.jpg') }}?v={{ filemtime(public_path('images/kios-hero.jpg')) }}" 
-                                     alt="Interior Kios Modern" 
+                                     alt="Interior Toko dan Usaha Ritel Modern" 
                                      class="w-full h-full object-cover"
                                      loading="lazy"
                                      width="600"
@@ -108,7 +112,7 @@
                     </h2>
 
                     <p class="teks-penjelasan text-sm text-[#4B5563] leading-relaxed">
-                        Pengelolaan warung kelontong sering terkendala catatan manual yang tercecer, salah hitung uang kembalian, selisih laci kasir saat pergantian jam kerja, serta kehabisan stok barang tanpa disadari. Stokify menghadirkan sistem kasir terpadu yang dirancang khusus untuk ritel mandiri.
+                        Pengelolaan toko dan usaha ritel sering terkendala catatan manual yang tercecer, salah hitung uang kembalian, selisih laci kasir saat pergantian jam kerja, serta kehabisan stok barang tanpa disadari. Stokify menghadirkan sistem kasir dan manajemen stok terpadu untuk berbagai jenis usaha.
                     </p>
 
                     <div class="space-y-3.5 pt-1">
@@ -129,8 +133,8 @@
                         <div class="flex items-start gap-3">
                             <div class="w-6 h-6 rounded-full bg-[#166534]/15 text-[#166534] flex items-center justify-center font-bold text-xs mt-0.5 flex-shrink-0">✓</div>
                             <div>
-                                <h4 class="text-sm font-bold text-[#111827]">Data Kios Aman</h4>
-                                <p class="text-xs text-[#4B5563]">Setiap kios memiliki ruang data sendiri yang terpisah.</p>
+                                <h4 class="text-sm font-bold text-[#111827]">Data Usaha Aman</h4>
+                                <p class="text-xs text-[#4B5563]">Setiap usaha memiliki ruang data sendiri yang terpisah.</p>
                             </div>
                         </div>
                     </div>
@@ -138,7 +142,7 @@
                     <div class="pt-2 flex flex-wrap items-center gap-3">
                         <a href="{{ route('register') }}" 
                            class="min-h-[44px] px-7 py-3 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-bold rounded-full shadow-xs transition inline-flex items-center gap-2">
-                            <span>Daftar Kios Sekarang</span>
+                            <span>Daftar Usaha Sekarang</span>
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
                                 <polyline points="12 5 19 12 12 19"></polyline>
@@ -165,7 +169,7 @@
                                     </div>
                                     <h3 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Kasir Cepat</h3>
                                     <p class="text-xs sm:text-sm text-gray-600 leading-relaxed mt-2">
-                                        Input belanjaan pembeli dan kembalian terhitung otomatis. Dilengkapi dukungan barcode scanner instan serta cetak struk belanja thermal 58mm/80mm tanpa jeda.
+                                        Input belanjaan pembeli dan kembalian terhitung otomatis. Dilengkapi dukungan scan barcode kamera instan, pembayaran QRIS, serta cetak struk thermal 58mm/80mm tanpa jeda.
                                     </p>
                                 </div>
                                 <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-xs font-bold text-[#166534]">
@@ -218,7 +222,7 @@
                         </div>
                     </div>
 
-                    <!-- KARTU 3: Laporan PDF (Data Kios Aman) -->
+                    <!-- KARTU 3: Laporan PDF (Data Usaha Aman) -->
                     <div class="sticky top-40 sm:top-44 z-30 bg-gradient-to-br from-[#14532D] to-[#0F3E22] text-white rounded-3xl border border-[#166534] shadow-2xl hover:shadow-3xl transition-all duration-300 overflow-hidden">
                         <div class="grid grid-cols-1 sm:grid-cols-12 min-h-[320px] sm:min-h-[340px]">
                             <div class="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-4">
@@ -227,9 +231,9 @@
                                         <span>🔒</span>
                                         <span>Laporan PDF</span>
                                     </div>
-                                    <h3 class="text-xl sm:text-2xl font-black text-white tracking-tight">Data Kios Aman</h3>
+                                    <h3 class="text-xl sm:text-2xl font-black text-white tracking-tight">Data Usaha Aman</h3>
                                     <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed mt-2">
-                                        Setiap kios memiliki ruang data sendiri yang terpisah. Nikmati rekonsiliasi kasir presisi, analisis barang terlaris, dan unduhan dokumen PDF resmi bertanggal kapan saja.
+                                        Setiap usaha memiliki ruang data sendiri yang terpisah. Nikmati rekonsiliasi kasir presisi, analisis barang terlaris, dan unduhan dokumen PDF resmi bertanggal kapan saja.
                                     </p>
                                 </div>
                                 <div class="pt-2 border-t border-white/15 flex items-center justify-between text-xs font-bold text-emerald-300">
@@ -242,7 +246,7 @@
                             </div>
                             <div class="sm:col-span-5 relative min-h-[180px] sm:min-h-full overflow-hidden">
                                 <img src="{{ asset('images/landing/kios-lorong.jpg') }}" 
-                                     alt="Laporan PDF Kios Stokify" 
+                                     alt="Laporan PDF Usaha Stokify" 
                                      class="absolute inset-0 w-full h-full object-cover object-center"
                                      loading="lazy">
                                 <div class="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-[#14532D]/95 sm:from-[#14532D]/90 via-transparent to-transparent"></div>
@@ -256,20 +260,21 @@
         </div>
     </section>
 
-    <!-- STRIP KATEGORI (GAYA TRUSTED BY PADA GAMBAR 1) -->
+    <!-- STRIP KATEGORI USAHA -->
     <div class="py-8 bg-[#F6F7F5] border-b border-[#E5E7EB]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-600">
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-600 shrink-0">
                     <span class="w-2 h-2 rounded-full bg-[#166534]"></span>
-                    <span>COCOK UNTUK SEMUA JENIS KIOS & TOKO KECIL:</span>
+                    <span>COCOK UNTUK BERBAGAI JENIS USAHA:</span>
                 </div>
-                <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs font-semibold text-gray-700">
-                    <span class="px-3 py-1.5 rounded-full bg-white border border-gray-200 shadow-2xs">Kios Kelontong / Sembako</span>
-                    <span class="px-3 py-1.5 rounded-full bg-white border border-gray-200 shadow-2xs">Warung dan Toko Harian</span>
+                <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2 sm:gap-2.5 text-xs font-semibold text-gray-700">
+                    <span class="px-3 py-1.5 rounded-full bg-white border border-gray-200 shadow-2xs">Toko Kelontong & Sembako</span>
+                    <span class="px-3 py-1.5 rounded-full bg-white border border-gray-200 shadow-2xs">Minimarket & Swalayan</span>
                     <span class="px-3 py-1.5 rounded-full bg-white border border-gray-200 shadow-2xs">Toko Buah & Sayur</span>
-                    <span class="px-3 py-1.5 rounded-full bg-white border border-gray-200 shadow-2xs">Toko dengan Banyak Kasir</span>
-                    <span class="px-3 py-1.5 rounded-full bg-white border border-gray-200 shadow-2xs">Minimarket Mandiri</span>
+                    <span class="px-3 py-1.5 rounded-full bg-white border border-gray-200 shadow-2xs">Toko Pakaian & Aksesoris</span>
+                    <span class="px-3 py-1.5 rounded-full bg-white border border-gray-200 shadow-2xs">Alat Tulis & Elektronik</span>
+                    <span class="px-3 py-1.5 rounded-full bg-white border border-gray-200 shadow-2xs">Usaha Multi-Kasir</span>
                 </div>
             </div>
         </div>
@@ -290,10 +295,10 @@
                     </div>
                     <h2 class="text-3xl sm:text-4xl font-black text-[#111827] tracking-tight leading-tight">
                         Teknologi Sederhana. <br>
-                        Dampak Nyata untuk Kios Anda.
+                        Dampak Nyata untuk Usaha Anda.
                     </h2>
                     <p class="teks-penjelasan text-sm text-[#4B5563] leading-relaxed max-w-2xl">
-                        Stokify mengintegrasikan seluruh kebutuhan kasir dan inventori dalam 6 fitur utama yang tersusun rapi, mudah digunakan oleh kasir, dan memberikan kendali penuh bagi pemilik usaha.
+                        Stokify mengintegrasikan seluruh kebutuhan kasir dan manajemen stok dalam 6 fitur utama yang tersusun rapi, mudah digunakan oleh kasir, dan memberikan kendali penuh bagi pemilik usaha.
                     </p>
                 </div>
 
@@ -302,7 +307,7 @@
                     <div class="bg-[#DAF1DE] border border-[#166534]/25 rounded-3xl p-6 sm:p-7 space-y-4 shadow-sm">
                         <div class="space-y-1.5">
                             <h3 class="text-lg font-black text-[#051F20] tracking-tight">
-                                Siap Merapikan Kios Anda?
+                                Siap Merapikan Usaha Anda?
                             </h3>
                             <p class="text-xs text-[#14532D] leading-relaxed">
                                 Daftarkan usaha Anda sekarang tanpa biaya pendaftaran awal. Langsung gunakan di browser perangkat laptop, tablet, atau smartphone.
@@ -312,7 +317,7 @@
                         <div class="pt-1">
                             <a href="{{ route('register') }}" 
                                class="w-full min-h-[44px] py-3.5 px-6 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-bold rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
-                                <span>Daftar Kios Sekarang</span>
+                                <span>Daftar Usaha Sekarang</span>
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <line x1="5" y1="12" x2="19" y2="12"></line>
                                     <polyline points="12 5 19 12 12 19"></polyline>
@@ -350,7 +355,7 @@
                         <div class="p-5 space-y-2">
                             <h3 class="text-base font-bold text-[#111827]">1. Transaksi Kasir</h3>
                             <p class="text-xs text-[#4B5563] leading-relaxed">
-                                Layar kasir cepat dengan pencarian instan nama atau kode barcode, hitung kembalian otomatis, dan cetak struk belanja thermal.
+                                Layar kasir cepat dengan pencarian instan atau scan barcode kamera, pembayaran tunai & QRIS, hitung kembalian otomatis, serta cetak struk thermal.
                             </p>
                         </div>
                     </div>
@@ -609,7 +614,7 @@
                     Mulai dalam 3 Langkah
                 </h2>
                 <p class="text-sm text-[#4B5563]">
-                    Tidak memerlukan keahlian IT khusus. Kios Anda siap beroperasi dalam hitungan menit.
+                    Tidak memerlukan keahlian IT khusus. Usaha Anda siap beroperasi dalam hitungan menit.
                 </p>
             </div>
 
@@ -618,9 +623,9 @@
                 <div class="bg-white border border-[#E5E7EB] rounded-3xl p-7 flex flex-col justify-between hover:border-[#166534] transition shadow-2xs">
                     <div>
                         <span class="text-4xl font-black text-[#166534]/30 block mb-4">01</span>
-                        <h3 class="text-lg font-bold text-[#111827] mb-2">Daftarkan Kios Anda</h3>
+                        <h3 class="text-lg font-bold text-[#111827] mb-2">Daftarkan Usaha Anda</h3>
                         <p class="teks-penjelasan text-xs text-[#4B5563] leading-relaxed">
-                            Masukkan nama kios, alamat, dan email pemilik usaha. Ruang database kios Anda langsung diinisialisasi secara otomatis.
+                            Masukkan nama toko atau usaha, alamat, dan email pemilik. Ruang database usaha Anda langsung disiapkan secara otomatis.
                         </p>
                     </div>
                     <div class="mt-6 pt-4 border-t border-[#E5E7EB] flex items-center text-xs font-bold text-[#166534]">
@@ -634,7 +639,7 @@
                         <span class="text-4xl font-black text-[#166534]/30 block mb-4">02</span>
                         <h3 class="text-lg font-bold text-[#111827] mb-2">Isi Barang dan Tambah Kasir</h3>
                         <p class="teks-penjelasan text-xs text-[#4B5563] leading-relaxed">
-                            Tambahkan data master sembako beserta stok awal, catat pasokan barang masuk, dan buat akun untuk petugas kasir Anda.
+                            Tambahkan data barang dagangan beserta stok awal, catat pasokan barang masuk, dan buat akun untuk petugas kasir Anda.
                         </p>
                     </div>
                     <div class="mt-6 pt-4 border-t border-[#E5E7EB] flex items-center text-xs font-bold text-[#166534]">
@@ -661,10 +666,6 @@
     </section>
 
     <!-- SECTION 6B: PAKET & HARGA LANGGANAN -->
-    @php
-        $pengaturanLanding = \App\Models\PengaturanLangganan::ambil();
-        $paketLanding = $pengaturanLanding->daftarPaket();
-    @endphp
     <section id="harga" class="py-16 sm:py-20 bg-white border-t border-[#E5E7EB]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             <div class="text-center max-w-2xl mx-auto space-y-3">
@@ -672,7 +673,7 @@
                     UJI COBA GRATIS {{ $pengaturanLanding->hari_trial }} HARI
                 </span>
                 <h2 class="text-3xl sm:text-4xl font-black text-[#111827] tracking-tight">
-                    Harga Terjangkau untuk Kios & UMKM
+                    Harga Terjangkau untuk Semua Skala Usaha
                 </h2>
                 @php $landingAdaQris = filled($pengaturanLanding->qris_payload) || filled($pengaturanLanding->qris_image_path); @endphp
                 <p class="text-sm text-[#4B5563]">
@@ -718,7 +719,7 @@
                                 </li>
                                 <li class="flex items-center gap-2">
                                     <span class="text-[#166534] font-bold">&#10003;</span>
-                                    <span>Laporan PDF & Ruang Data Kios Terpisah</span>
+                                    <span>Laporan PDF & Ruang Data Usaha Terpisah</span>
                                 </li>
                             </ul>
                         </div>
@@ -739,7 +740,7 @@
     <section class="py-16 bg-[#166534] text-white border-t border-[#14532D]">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
             <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-white">
-                Siap Merapikan Kios Anda?
+                Siap Merapikan Stok & Kasir Usaha Anda?
             </h2>
             <p class="text-xs sm:text-sm text-[#DCFCE7]/90 max-w-xl mx-auto leading-relaxed">
                 Daftarkan usaha Anda sekarang tanpa biaya pendaftaran awal. Langsung gunakan di browser perangkat laptop, tablet, atau smartphone.
@@ -747,7 +748,7 @@
             <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href="{{ route('register') }}" 
                    class="min-h-[44px] px-8 py-3.5 bg-[#DCFCE7] hover:bg-white text-[#111827] text-xs font-bold rounded-full shadow-lg transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
-                    <span>Daftar Kios Sekarang</span>
+                    <span>Daftar Usaha Sekarang</span>
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                         <polyline points="12 5 19 12 12 19"></polyline>
@@ -755,7 +756,7 @@
                 </a>
                 <a href="{{ route('login') }}" 
                    class="min-h-[44px] px-6 py-3.5 bg-[#14532D] hover:bg-[#166534] border border-[#DCFCE7]/30 text-[#DCFCE7] text-xs font-bold rounded-full transition flex items-center justify-center">
-                    Masuk ke Kios Terdaftar
+                    Masuk ke Akun Terdaftar
                 </a>
             </div>
 

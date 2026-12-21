@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Stokify - Sistem Kasir & Manajemen Stok Kios</title>
-    <meta name="description" content="Stokify adalah sistem informasi manajemen kios multi-tenant. Kasir cepat, stok otomatis real-time, dan laporan siap cetak dalam satu aplikasi untuk kios Anda.">
+    <title>Stokify - Sistem Kasir & Manajemen Stok Usaha</title>
+    <meta name="description" content="Stokify adalah aplikasi kasir dan manajemen stok multi-tenant untuk toko, minimarket, dan usaha ritel. Kasir cepat, scan barcode, QRIS, stok otomatis real-time, dan laporan siap cetak.">
 
     <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="Stokify - Sistem Kasir & Manajemen Stok Kios">
-    <meta property="og:description" content="Sistem informasi manajemen kios multi-tenant: kasir cepat, stok otomatis real-time, dan laporan siap cetak dalam satu aplikasi.">
+    <meta property="og:title" content="Stokify - Sistem Kasir & Manajemen Stok Usaha">
+    <meta property="og:description" content="Aplikasi kasir dan manajemen stok multi-tenant: kasir cepat, scan barcode, QRIS, stok otomatis real-time, dan laporan siap cetak dalam satu aplikasi.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url('/') }}">
     <meta property="og:image" content="{{ asset('favicon.svg') }}">

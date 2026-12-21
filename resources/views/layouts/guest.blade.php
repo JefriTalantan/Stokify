@@ -7,7 +7,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Stokify') }} - Sistem Kasir & Manajemen Stok Kios</title>
+        <title>{{ config('app.name', 'Stokify') }} - Sistem Kasir & Manajemen Stok Usaha</title>
 
         <!-- Favicon Stokify -->
         <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
@@ -24,7 +24,7 @@
         <!-- Fullscreen Background Image with clean subtle overlay -->
         <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
             <img src="{{ asset('images/auth-bg.jpg') }}" 
-                 alt="Background Kios Stokify" 
+                 alt="Background Stokify" 
                  class="w-full h-full object-cover object-center filter brightness-50 contrast-105" />
             <div class="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
         </div>
@@ -40,7 +40,7 @@
                         <span class="text-base font-black tracking-tight text-gray-900 uppercase font-sans leading-tight">
                             STOKIFY
                         </span>
-                        <span class="text-[9px] uppercase tracking-wider font-semibold text-gray-500">Manajemen Kios</span>
+                        <span class="text-[9px] uppercase tracking-wider font-semibold text-gray-500">Kasir & Stok Usaha</span>
                     </div>
                 </a>
             </div>

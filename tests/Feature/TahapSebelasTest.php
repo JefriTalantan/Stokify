@@ -850,7 +850,7 @@ class TahapSebelasTest extends TestCase
     {
         $res = $this->get('/');
         $res->assertOk();
-        $res->assertSee('Kelola Kios Lebih Rapi');
+        $res->assertSee('Kelola Usaha Lebih Rapi');
         $res->assertSee('Batasan Sistem Stokify');
         $res->assertSee('Pembayaran Tunai Saja');
         $res->assertSee('Tanpa Kasbon / Piutang');

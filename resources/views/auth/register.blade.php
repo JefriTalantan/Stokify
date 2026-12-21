@@ -1,9 +1,9 @@
 <x-guest-layout maxWidth="sm:max-w-[460px]">
     <!-- Header Centered -->
     <div class="mb-5 text-center">
-        <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Daftar Kios Baru</h2>
+        <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Daftar Usaha Baru</h2>
         <p class="text-xs text-gray-500 mt-1 leading-relaxed">
-            Mulai kelola kasir dan stok barang kios Anda secara terpusat dan aman.
+            Mulai kelola kasir dan stok barang usaha Anda secara terpusat dan aman.
         </p>
     </div>
 
@@ -11,17 +11,17 @@
     <form method="POST" action="{{ route('register') }}" class="space-y-3.5">
         @csrf
 
-        <!-- 1. Nama Kios / Usaha -->
+        <!-- 1. Nama Toko / Usaha -->
         <div>
             <label for="nama_kios" class="block text-xs font-semibold text-gray-700 mb-1">
-                Nama Kios / Usaha <span class="text-rose-600">*</span>
+                Nama Toko / Usaha <span class="text-rose-600">*</span>
             </label>
             <div class="relative">
                 <input id="nama_kios" 
                        type="text" 
                        name="nama_kios" 
                        value="{{ old('nama_kios') }}" 
-                       placeholder="Nama usaha atau kios Anda" 
+                       placeholder="Nama toko, minimarket, atau usaha Anda" 
                        required 
                        autofocus 
                        class="w-full bg-white border border-gray-300 rounded-lg px-3.5 py-2.5 pr-10 text-gray-900 placeholder-gray-400 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#166534] focus:border-[#166534] transition shadow-xs" />
@@ -162,7 +162,7 @@
         <div class="pt-2">
             <button type="submit" 
                     class="w-full min-h-[44px] py-2.5 px-4 bg-[#166534] hover:bg-[#14532D] text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-sm hover:shadow transition flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:ring-offset-2">
-                <span>Daftar Kios Sekarang</span>
+                <span>Daftar Usaha Sekarang</span>
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                     <polyline points="12 5 19 12 12 19"></polyline>
@@ -173,7 +173,7 @@
         <!-- Tautan ke Halaman Login -->
         <div class="text-center pt-2 border-t border-gray-100">
             <p class="text-xs text-gray-600">
-                Sudah memiliki akun kios? 
+                Sudah memiliki akun usaha? 
                 <a href="{{ route('login') }}" class="font-bold text-[#166534] hover:underline">
                     Masuk di sini
                 </a>

@@ -93,7 +93,7 @@ class PengaturanLangganan extends Model
                 'harga' => (int) $this->harga_1_bulan,
                 'hemat' => null,
                 'populer' => false,
-                'deskripsi' => 'Fleksibel untuk operasional bulanan kios Anda.',
+                'deskripsi' => 'Fleksibel untuk operasional bulanan usaha Anda.',
             ],
             '6_bulan' => [
                 'kode' => '6_bulan',
@@ -103,7 +103,7 @@ class PengaturanLangganan extends Model
                 'harga' => (int) $this->harga_6_bulan,
                 'hemat' => max(0, ((int) $this->harga_1_bulan * 6) - (int) $this->harga_6_bulan),
                 'populer' => true,
-                'deskripsi' => 'Pilihan tepat untuk kios yang berjalan stabil.',
+                'deskripsi' => 'Pilihan tepat untuk usaha yang berjalan stabil.',
             ],
             '1_tahun' => [
                 'kode' => '1_tahun',

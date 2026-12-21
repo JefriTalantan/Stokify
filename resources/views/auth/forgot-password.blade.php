@@ -12,7 +12,7 @@
             <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
         </svg>
         <span>
-            <strong>Catatan untuk Kasir:</strong> Fitur pemulihan email khusus untuk akun Admin Pemilik. Jika Anda adalah Kasir, silakan hubungi Admin Kios Anda untuk reset kata sandi.
+            <strong>Catatan untuk Kasir:</strong> Fitur pemulihan email khusus untuk akun Admin Pemilik. Jika Anda adalah Kasir, silakan hubungi Admin Usaha Anda untuk reset kata sandi.
         </span>
     </div>
 

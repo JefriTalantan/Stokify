@@ -16,14 +16,14 @@ class LandingPageTest extends TestCase
         $response->assertStatus(200);
 
         // Judul halaman & Meta
-        $response->assertSee('<title>Stokify - Sistem Kasir & Manajemen Stok Kios</title>', false);
-        $response->assertSee('Stokify adalah sistem informasi manajemen kios multi-tenant');
+        $response->assertSee('<title>Stokify - Sistem Kasir & Manajemen Stok Usaha</title>', false);
+        $response->assertSee('Stokify adalah aplikasi kasir dan manajemen stok multi-tenant untuk toko, minimarket, dan usaha ritel.');
 
         // Navigasi & Auth links
         $response->assertSee(route('login'));
         $response->assertSee(route('register'));
         $response->assertSee('Masuk');
-        $response->assertSee('Daftar Kios');
+        $response->assertSee('Daftar Usaha');
 
         // Section IDs
         $response->assertSee('id="beranda"', false);
@@ -33,10 +33,10 @@ class LandingPageTest extends TestCase
         $response->assertSee('id="kontak"', false);
 
         // Hero
-        $response->assertSee('Kelola Kios Lebih Rapi');
+        $response->assertSee('Kelola Usaha Lebih Rapi');
         $response->assertSee('Stok Selalu Akurat');
-        $response->assertSee('Kasir cepat, stok otomatis, dan laporan siap cetak dalam satu aplikasi untuk kios Anda.');
-        $response->assertSee('Daftar Kios Gratis');
+        $response->assertSee('Kasir cepat, scan barcode, QRIS, stok otomatis, dan laporan siap cetak dalam satu aplikasi untuk toko, minimarket, hingga usaha ritel Anda.');
+        $response->assertSee('Coba Gratis 7 Hari');
         $response->assertSee('Lihat Fitur');
 
         // Mengapa Memilih Stokify & 3 Poin Kunci
@@ -45,8 +45,8 @@ class LandingPageTest extends TestCase
         $response->assertSee('Input belanjaan pembeli dan kembalian terhitung otomatis.');
         $response->assertSee('Stok Otomatis');
         $response->assertSee('Stok terpotong saat terjual dan bertambah saat barang masuk.');
-        $response->assertSee('Data Kios Aman');
-        $response->assertSee('Setiap kios memiliki ruang data sendiri yang terpisah.');
+        $response->assertSee('Data Usaha Aman');
+        $response->assertSee('Setiap usaha memiliki ruang data sendiri yang terpisah.');
         $response->assertSee('Real-time');
         $response->assertSee('100% Terpisah');
         $response->assertSee('PDF');
@@ -59,22 +59,23 @@ class LandingPageTest extends TestCase
         $response->assertSee('5. Barang Terlaris');
         $response->assertSee('6. Kelola Akun Kasir');
 
-        // Untuk Siapa
-        $response->assertSee('Untuk Kios dan Toko Kecil');
-        $response->assertSee('Kios Kelontong / Sembako');
-        $response->assertSee('Warung dan Toko Harian');
-        $response->assertSee('Toko dengan Banyak Kasir');
+        // Strip Jenis Usaha
+        $response->assertSee('COCOK UNTUK BERBAGAI JENIS USAHA:');
+        $response->assertSee('Toko Kelontong & Sembako', false);
+        $response->assertSee('Minimarket & Swalayan', false);
+        $response->assertSee('Toko Pakaian & Aksesoris', false);
+        $response->assertSee('Usaha Multi-Kasir');
 
         // Cara Kerja
         $response->assertSee('Mulai dalam 3 Langkah');
-        $response->assertSee('Daftarkan Kios Anda');
+        $response->assertSee('Daftarkan Usaha Anda');
         $response->assertSee('Isi Barang dan Tambah Kasir');
         $response->assertSee('Mulai Berjualan');
 
         // CTA & Footer
-        $response->assertSee('Siap Merapikan Kios Anda?');
+        $response->assertSee('Siap Merapikan Stok & Kasir Usaha Anda?', false);
         $response->assertSee('stokify.app27@gmail.com');
-        $response->assertSee('© 2026 Stokify. Dibuat sebagai proyek Sistem Informasi Manajemen.');
+        $response->assertSee('© 2026 Stokify. Platform Kasir & Manajemen Stok Terpadu.', false);
     }
 
     /**

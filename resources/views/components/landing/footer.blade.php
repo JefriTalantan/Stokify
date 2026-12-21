@@ -11,7 +11,7 @@
                     <span class="text-xl font-black text-white tracking-tight">Stokify</span>
                 </a>
                 <p class="text-xs text-gray-400 leading-relaxed max-w-sm">
-                    Platform sistem informasi manajemen kios multi-tenant modern. Transaksi kasir kilat, stok otomatis, dan laporan pembukuan usaha siap cetak.
+                    Platform sistem kasir dan manajemen stok multi-tenant modern. Transaksi kasir cepat, stok otomatis, dan laporan pembukuan usaha siap cetak.
                 </p>
                 <div class="pt-1 flex items-center gap-2 text-xs text-gray-400">
                     <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -36,7 +36,7 @@
 
             <!-- Kolom Pintu Masuk / Akses -->
             <div class="md:col-span-4 space-y-3">
-                <h4 class="text-xs font-bold uppercase tracking-wider text-white">Pintu Masuk Kios</h4>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-white">Pintu Masuk Usaha</h4>
                 <p class="text-xs text-gray-400">
                     Admin dan kasir login melalui satu pintu sistem terpadu Stokify.
                 </p>
@@ -45,7 +45,7 @@
                         Masuk
                     </a>
                     <a href="{{ route('register') }}" class="px-4 py-2 text-xs font-bold text-white bg-[#166534] hover:bg-[#14532D] rounded-lg transition shadow-xs">
-                        Daftar Kios
+                        Daftar Usaha
                     </a>
                 </div>
             </div>
@@ -54,7 +54,7 @@
 
         <!-- Baris Bawah: Copyright & Info Tambahan -->
         <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
-            <p>© 2026 Stokify. Dibuat sebagai proyek Sistem Informasi Manajemen.</p>
+            <p>© 2026 Stokify. Platform Kasir & Manajemen Stok Terpadu.</p>
             <div class="flex items-center gap-4 text-xs text-gray-400">
                 <span>Multi-Tenant Architecture</span>
                 <span>&bull;</span>

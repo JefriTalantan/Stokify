@@ -3,7 +3,7 @@
     <div class="mb-6 text-center">
         <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Masuk ke Akun</h2>
         <p class="text-xs sm:text-sm text-gray-500 mt-1 leading-relaxed">
-            Selamat datang kembali, silakan masuk ke akun kios Anda.
+            Selamat datang kembali, silakan masuk ke akun usaha Anda.
         </p>
     </div>
 
@@ -120,12 +120,12 @@
             </button>
         </div>
 
-        <!-- Tautan ke Halaman Registrasi Kios -->
+        <!-- Tautan ke Halaman Registrasi Usaha -->
         <div class="text-center pt-2 border-t border-gray-100">
             <p class="text-xs text-gray-600">
-                Belum punya kios? 
+                Belum punya akun? 
                 <a href="{{ route('register') }}" class="font-bold text-[#166534] hover:underline">
-                    Daftar Kios Baru
+                    Daftar Usaha Baru
                 </a>
             </p>
         </div>
