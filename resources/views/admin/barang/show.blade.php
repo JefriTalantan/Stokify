@@ -189,20 +189,20 @@
 
         <!-- Tabel Riwayat Mutasi Stok -->
         <div class="bg-white border border-slate-200/80 rounded-3xl shadow-xs overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                     <h3 class="text-base font-bold text-slate-900">Riwayat Mutasi & Pergerakan Stok</h3>
                     <p class="text-xs text-slate-500 mt-0.5">
                         Log siklus stok tertutup yang mencatat setiap penambahan dan pengurangan persediaan secara auditabel.
                     </p>
                 </div>
-                <span class="text-xs font-semibold text-slate-500 bg-slate-50 px-3 py-1 rounded-full border border-slate-200">
+                <span class="self-start sm:self-auto shrink-0 whitespace-nowrap text-xs font-semibold text-slate-500 bg-slate-50 px-3 py-1 rounded-full border border-slate-200">
                     Total: <strong class="text-slate-800">{{ $mutasiList->total() }}</strong> catatan
                 </span>
             </div>
 
             @if ($mutasiList->count() > 0)
-                <div class="overflow-x-auto table-sticky-mobile">
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left text-xs text-slate-600">
                         <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/80">
                             <tr>
@@ -294,6 +294,64 @@
                             @endforeach
                         </tbody>
                     </table>
+                </div>
+
+                <!-- Tampilan Kartu Riwayat Mutasi Stok (Khusus HP < md) -->
+                <div class="md:hidden divide-y divide-slate-100">
+                    @foreach ($mutasiList as $mutasi)
+                        @php
+                            $tipeMap = [
+                                'stok_awal' => ['label' => 'Stok Awal', 'class' => 'bg-blue-50 text-blue-700 border-blue-200'],
+                                'barang_masuk' => ['label' => 'Barang Masuk', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+                                'penjualan' => ['label' => 'Penjualan', 'class' => 'bg-purple-50 text-purple-700 border-purple-200'],
+                                'void_penjualan' => ['label' => 'Batal Jual', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
+                                'penyesuaian' => ['label' => 'Penyesuaian', 'class' => 'bg-slate-100 text-slate-700 border-slate-200'],
+                            ];
+                            $tipeInfo = $tipeMap[$mutasi->tipe] ?? ['label' => $mutasi->tipe, 'class' => 'bg-slate-100 text-slate-700 border-slate-200'];
+                        @endphp
+                        <div class="p-4 space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <span class="whitespace-nowrap inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border {{ $tipeInfo['class'] }}">
+                                        {{ $tipeInfo['label'] }}
+                                    </span>
+                                    <p class="text-[11px] text-slate-500 font-mono mt-1">
+                                        {{ $mutasi->created_at->translatedFormat('d M Y, H:i:s') }}
+                                    </p>
+                                </div>
+                                <span class="shrink-0 whitespace-nowrap text-sm font-black tabular-nums {{ $mutasi->jumlah > 0 ? 'text-emerald-600' : ($mutasi->jumlah < 0 ? 'text-rose-600' : 'text-slate-400') }}">
+                                    {{ $mutasi->jumlah > 0 ? '+' . $mutasi->jumlah : $mutasi->jumlah }}
+                                    <span class="text-[10px] font-normal text-slate-500">{{ $barang->satuan }}</span>
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                                <div class="rounded-lg bg-slate-50 border border-slate-100 px-2 py-1.5">
+                                    <span class="block text-[10px] text-slate-500">Sebelum</span>
+                                    <span class="font-semibold text-slate-700 tabular-nums">{{ $mutasi->stok_sebelum }}</span>
+                                </div>
+                                <div class="rounded-lg bg-slate-100 border border-slate-200 px-2 py-1.5">
+                                    <span class="block text-[10px] text-slate-600">Sesudah</span>
+                                    <span class="font-black text-slate-900 tabular-nums">{{ $mutasi->stok_sesudah }}</span>
+                                </div>
+                                <div class="rounded-lg bg-slate-50 border border-slate-100 px-2 py-1.5">
+                                    <span class="block text-[10px] text-slate-500">Petugas</span>
+                                    <span class="font-medium text-slate-700 truncate block">{{ $mutasi->user->name ?? 'Sistem' }}</span>
+                                </div>
+                            </div>
+
+                            <div class="text-xs text-slate-600 break-words">
+                                {{ $mutasi->keterangan ?? '—' }}
+                                @if ($mutasi->tipe === 'barang_masuk' && $mutasi->referensi_type === \App\Models\BarangMasuk::class && $mutasi->referensi_id)
+                                    <a href="{{ route('admin.barang-masuk.show', $mutasi->referensi_id) }}" class="block mt-1 text-[11px] font-bold text-[#166534] hover:underline">Lihat Nota Masuk &rarr;</a>
+                                @elseif ($mutasi->tipe === 'penyesuaian' && $mutasi->referensi_type === \App\Models\PenyesuaianStok::class && $mutasi->referensi_id)
+                                    <a href="{{ route('admin.penyesuaian.show', $mutasi->referensi_id) }}" class="block mt-1 text-[11px] font-bold text-amber-600 hover:underline">Lihat Dokumen Penyesuaian &rarr;</a>
+                                @elseif (in_array($mutasi->tipe, ['penjualan', 'void_penjualan'], true) && $mutasi->referensi_type === \App\Models\Penjualan::class && $mutasi->referensi_id)
+                                    <a href="{{ route('admin.penjualan.show', $mutasi->referensi_id) }}" class="block mt-1 text-[11px] font-bold text-[#166534] hover:underline">{{ $mutasi->tipe === 'void_penjualan' ? 'Lihat Nota Batal' : 'Lihat Nota Penjualan' }} &rarr;</a>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
 
                 <!-- Pagination -->

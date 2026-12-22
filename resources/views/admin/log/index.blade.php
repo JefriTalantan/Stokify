@@ -716,7 +716,7 @@
                                 </div>
 
                                 <div class="border border-gray-200 rounded-xl overflow-hidden shadow-xs">
-                                    <div class="overflow-x-auto table-sticky-mobile">
+                                    <div class="hidden md:block overflow-x-auto">
                                         <table class="w-full text-left text-xs border-collapse">
                                         <thead>
                                             <tr class="bg-gray-100/80 border-b border-gray-200 text-gray-700 font-bold text-[11px] uppercase tracking-wider">
@@ -745,7 +745,31 @@
                                                 </tr>
                                             </template>
                                         </tbody>
-                                    </table>
+                                        </table>
+                                    </div>
+
+                                    <!-- Tampilan Kartu Diff (Khusus HP < md) -->
+                                    <div class="md:hidden divide-y divide-gray-100 bg-white text-xs">
+                                        <template x-for="key in getAllKeys()" :key="'m-' + key">
+                                            <div :class="isDiff(key) ? 'bg-amber-50/40' : ''" class="p-3 space-y-1.5">
+                                                <div class="flex items-center gap-1.5">
+                                                    <span class="font-bold text-gray-800" x-text="formatKey(key)"></span>
+                                                    <template x-if="isDiff(key)">
+                                                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 uppercase">Ubah</span>
+                                                    </template>
+                                                </div>
+                                                <div class="grid grid-cols-1 gap-1 text-[11px]">
+                                                    <div class="rounded-lg px-2.5 py-1.5" :class="isDiff(key) ? 'bg-rose-50 text-rose-700' : 'bg-gray-50 text-gray-600'">
+                                                        <span class="block text-[9px] font-bold uppercase tracking-wider opacity-75">Sebelumnya</span>
+                                                        <span class="break-words" :class="isDiff(key) ? 'line-through font-semibold' : ''" x-text="formatVal(key, dataLama ? dataLama[key] : null)"></span>
+                                                    </div>
+                                                    <div class="rounded-lg px-2.5 py-1.5" :class="isDiff(key) ? 'bg-emerald-50 text-emerald-800' : 'bg-gray-50 text-gray-900'">
+                                                        <span class="block text-[9px] font-bold uppercase tracking-wider opacity-75">Sesudahnya</span>
+                                                        <span class="break-words" :class="isDiff(key) ? 'font-bold' : ''" x-text="formatVal(key, dataBaru ? dataBaru[key] : null)"></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </template>
                                     </div>
                                 </div>
                             </div>

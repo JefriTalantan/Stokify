@@ -129,7 +129,7 @@
                 </div>
             </div>
 
-            <div class="overflow-x-auto table-sticky-mobile table-sticky-col2-mobile">
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-xs text-slate-600">
                     <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/80">
                         <tr>
@@ -191,6 +191,49 @@
                         </tr>
                     </tfoot>
                 </table>
+            </div>
+
+            <!-- Tampilan Kartu Rincian Barang Masuk (Khusus HP < md) -->
+            <div class="md:hidden divide-y divide-slate-100">
+                @foreach ($barangMasuk->detail as $item)
+                    <div class="p-4 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <a href="{{ route('admin.barang.show', $item->barang) }}" class="text-sm font-bold text-slate-900 hover:text-[#166534] break-words block">
+                                    {{ $item->barang->nama }}
+                                </a>
+                                <span class="text-[11px] text-slate-400 font-mono">
+                                    {{ $item->barang->kode }} • {{ $item->barang->satuan }}
+                                </span>
+                            </div>
+                            <span class="shrink-0 whitespace-nowrap rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-black text-emerald-700">
+                                +{{ $item->jumlah }} {{ $item->barang->satuan }}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="rounded-xl bg-slate-50 border border-slate-100 px-3 py-1.5">
+                                <span class="block text-[10px] text-slate-500">Harga Beli Satuan</span>
+                                <span class="font-semibold text-slate-800 tabular-nums">{{ rupiah($item->harga_beli) }}</span>
+                            </div>
+                            <div class="rounded-xl bg-slate-50 border border-slate-100 px-3 py-1.5">
+                                <span class="block text-[10px] text-slate-500">Subtotal</span>
+                                <span class="font-black text-slate-900 tabular-nums">{{ rupiah($item->subtotal) }}</span>
+                            </div>
+                            <div class="rounded-xl bg-slate-50 border border-slate-100 px-3 py-1.5">
+                                <span class="block text-[10px] text-slate-500">Stok Sebelum</span>
+                                <span class="font-semibold text-slate-600 tabular-nums">{{ $item->stok_sebelum }} {{ $item->barang->satuan }}</span>
+                            </div>
+                            <div class="rounded-xl bg-slate-50 border border-slate-100 px-3 py-1.5">
+                                <span class="block text-[10px] text-slate-500">Modal Sebelum</span>
+                                <span class="font-semibold text-slate-500 tabular-nums">{{ rupiah($item->harga_modal_sebelum) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+                <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Total Keseluruhan</span>
+                    <span class="text-base font-black text-slate-900 tabular-nums">{{ rupiah($barangMasuk->total) }}</span>
+                </div>
             </div>
         </div>
 

@@ -76,17 +76,17 @@
 
     <!-- 1. Rekapitulasi Shift Kasir -->
     <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-gray-200 flex items-center justify-between">
+        <div class="p-4 sm:p-5 border-b border-gray-200 flex items-start sm:items-center justify-between gap-3">
             <div>
                 <h3 class="text-sm font-semibold text-gray-900">Rekapitulasi Shift Kasir</h3>
                 <p class="text-xs text-gray-500 mt-0.5">Audit kepatuhan kas laci kasir dan catatan selisih</p>
             </div>
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 font-mono">
+            <span class="shrink-0 whitespace-nowrap text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 font-mono">
                 {{ count($rekap_shift) }} shift
             </span>
         </div>
 
-        <div class="overflow-x-auto table-sticky-mobile">
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse min-w-[850px]">
                 <thead>
                     <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">
@@ -180,21 +180,100 @@
                 @endif
             </table>
         </div>
+
+        <!-- Tampilan Kartu Rekapitulasi Shift (Khusus HP < md) -->
+        <div class="md:hidden divide-y divide-gray-100">
+            @forelse($rekap_shift as $s)
+                <div class="p-4 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-gray-900 truncate">{{ $s['kasir'] }}</p>
+                            <p class="text-[11px] text-gray-500 font-mono">Shift #{{ $s['id'] }}</p>
+                            <p class="text-[11px] text-gray-400 mt-0.5">{{ $s['waktu_buka'] }} s/d {{ $s['waktu_tutup'] }}</p>
+                        </div>
+                        <div class="shrink-0 flex flex-col items-end gap-1">
+                            @if($s['status'] === 'berjalan')
+                                <span class="whitespace-nowrap inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                                    Berjalan
+                                </span>
+                            @else
+                                <span class="whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-700 border border-gray-200">
+                                    Ditutup
+                                </span>
+                            @endif
+                            @if($s['ditutup_paksa'])
+                                <span class="whitespace-nowrap px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                                    Paksa ({{ $s['ditutup_oleh'] ?? 'Admin' }})
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="rounded-lg bg-gray-50 border border-gray-100 px-2.5 py-1.5">
+                            <span class="block text-[10px] text-gray-500">Modal Awal</span>
+                            <span class="font-mono font-semibold text-gray-900 tabular-nums">{{ rupiah($s['modal_awal']) }}</span>
+                        </div>
+                        <div class="rounded-lg bg-emerald-50/60 border border-emerald-100 px-2.5 py-1.5">
+                            <span class="block text-[10px] text-emerald-700">Penjualan Tunai</span>
+                            <span class="font-mono font-semibold text-[#166534] tabular-nums">{{ rupiah($s['penjualan_tunai']) }}</span>
+                        </div>
+                        <div class="rounded-lg bg-gray-50 border border-gray-100 px-2.5 py-1.5">
+                            <span class="block text-[10px] text-gray-500">Seharusnya {{ $s['status'] === 'berjalan' ? '(sem.)' : '' }}</span>
+                            <span class="font-mono font-semibold text-gray-900 tabular-nums">{{ rupiah($s['uang_seharusnya']) }}</span>
+                        </div>
+                        <div class="rounded-lg bg-gray-50 border border-gray-100 px-2.5 py-1.5">
+                            <span class="block text-[10px] text-gray-500">Uang Fisik</span>
+                            <span class="font-mono font-semibold text-gray-900 tabular-nums">{{ $s['uang_fisik'] !== null ? rupiah($s['uang_fisik']) : '-' }}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 border-t border-gray-100 text-xs">
+                        <span class="text-gray-500">Selisih Kas</span>
+                        @if($s['selisih'] !== null)
+                            <span class="font-mono font-bold tabular-nums {{ $s['selisih'] < 0 ? 'text-red-600' : ($s['selisih'] > 0 ? 'text-amber-600' : 'text-[#166534]') }}">
+                                {{ rupiah($s['selisih']) }}
+                            </span>
+                        @else
+                            <span class="text-gray-400">-</span>
+                        @endif
+                    </div>
+
+                    @if($s['catatan'])
+                        <p class="text-[11px] text-gray-600 italic bg-gray-50 rounded-lg px-3 py-2 break-words">"{{ $s['catatan'] }}"</p>
+                    @endif
+                </div>
+            @empty
+                <p class="p-6 text-center text-xs text-gray-500">
+                    Tidak ada shift kasir yang dibuka pada periode ini.
+                </p>
+            @endforelse
+
+            @if(count($rekap_shift) > 0)
+                <div class="p-4 bg-gray-50 border-t-2 border-gray-200 flex items-center justify-between text-xs font-bold">
+                    <span class="text-gray-900">TOTAL SELISIH KAS</span>
+                    <span class="font-mono text-sm tabular-nums {{ $total_selisih_kas < 0 ? 'text-red-600' : ($total_selisih_kas > 0 ? 'text-amber-600' : 'text-[#166534]') }}">
+                        {{ rupiah($total_selisih_kas) }}
+                    </span>
+                </div>
+            @endif
+        </div>
     </div>
 
     <!-- 2. Daftar Lengkap Nota Penjualan -->
     <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-gray-200 flex items-center justify-between">
+        <div class="p-4 sm:p-5 border-b border-gray-200 flex items-start sm:items-center justify-between gap-3">
             <div>
                 <h3 class="text-sm font-semibold text-gray-900">Daftar Transaksi Penjualan</h3>
                 <p class="text-xs text-gray-500 mt-0.5">Seluruh nota kasir urut kronologis naik (nota batal tidak dihitung di total)</p>
             </div>
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 font-mono">
+            <span class="shrink-0 whitespace-nowrap text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 font-mono">
                 {{ count($daftar_nota) }} nota
             </span>
         </div>
 
-        <div class="overflow-x-auto table-sticky-mobile">
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse min-w-[750px]">
                 <thead>
                     <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">
@@ -267,19 +346,84 @@
                 @endif
             </table>
         </div>
+
+        <!-- Tampilan Kartu Daftar Transaksi Penjualan (Khusus HP < md) -->
+        <div class="md:hidden divide-y divide-gray-100">
+            @forelse($daftar_nota as $p)
+                <div class="p-4 space-y-2 {{ $p['status'] === 'dibatalkan' ? 'opacity-60 bg-red-50/20' : '' }}">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <a href="{{ route('admin.penjualan.show', $p['id']) }}" class="font-mono text-sm font-bold text-gray-900 hover:text-[#166534] {{ $p['status'] === 'dibatalkan' ? 'line-through' : '' }}">
+                                {{ $p['nomor'] }}
+                            </a>
+                            <p class="text-[11px] text-gray-500 font-mono">{{ $p['waktu_transaksi'] }} • {{ $p['kasir'] }} ({{ $p['jumlah_item'] }} brg)</p>
+                        </div>
+                        <div class="shrink-0">
+                            @if($p['status'] === 'selesai')
+                                <span class="whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    Selesai
+                                </span>
+                            @else
+                                <span class="whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200">
+                                    DIBATALKAN
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="rounded-lg bg-gray-50 border border-gray-100 px-2 py-1.5">
+                            <span class="block text-[10px] text-gray-500">Total</span>
+                            <span class="text-[11px] font-mono font-bold text-gray-900 tabular-nums">{{ rupiah($p['total']) }}</span>
+                        </div>
+                        <div class="rounded-lg bg-gray-50 border border-gray-100 px-2 py-1.5">
+                            <span class="block text-[10px] text-gray-500">HPP</span>
+                            <span class="text-[11px] font-mono text-gray-700 tabular-nums">{{ rupiah($p['total_modal']) }}</span>
+                        </div>
+                        <div class="rounded-lg bg-emerald-50/70 border border-emerald-100 px-2 py-1.5">
+                            <span class="block text-[10px] text-emerald-700">Laba</span>
+                            <span class="text-[11px] font-mono font-bold text-[#166534] tabular-nums">{{ rupiah($p['laba_kotor']) }}</span>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <p class="p-6 text-center text-xs text-gray-500">
+                    Tidak ada transaksi penjualan pada periode ini.
+                </p>
+            @endforelse
+
+            @if(count($daftar_nota) > 0)
+                <div class="p-4 bg-gray-50 border-t-2 border-gray-200 space-y-2">
+                    <p class="text-xs font-bold text-gray-900">TOTAL NOTA SELESAI</p>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="rounded-lg bg-white border border-gray-200 px-2 py-1.5">
+                            <span class="block text-[10px] text-gray-500">Omzet</span>
+                            <span class="text-[11px] font-mono font-bold text-gray-900 tabular-nums">{{ rupiah($total_nota['omzet']) }}</span>
+                        </div>
+                        <div class="rounded-lg bg-white border border-gray-200 px-2 py-1.5">
+                            <span class="block text-[10px] text-gray-500">HPP</span>
+                            <span class="text-[11px] font-mono text-gray-700 tabular-nums">{{ rupiah($total_nota['hpp']) }}</span>
+                        </div>
+                        <div class="rounded-lg bg-emerald-100/70 border border-emerald-200 px-2 py-1.5">
+                            <span class="block text-[10px] text-emerald-800">Laba</span>
+                            <span class="text-[11px] font-mono font-bold text-[#166534] tabular-nums">{{ rupiah($total_nota['laba_kotor']) }}</span>
+                        </div>
+                    </div>
+                </div>
+            @endif
+        </div>
     </div>
 
     <!-- 3. Daftar Pembatalan Nota -->
     <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-gray-200 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+        <div class="p-4 sm:p-5 border-b border-gray-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500 shrink-0"></span>
                 <h3 class="text-sm font-semibold text-gray-900">Log Pembatalan Nota</h3>
             </div>
-            <span class="text-xs text-red-600 font-mono">{{ count($daftar_void) }} dibatalkan</span>
+            <span class="shrink-0 whitespace-nowrap text-xs text-red-600 font-mono">{{ count($daftar_void) }} dibatalkan</span>
         </div>
 
-        <div class="overflow-x-auto table-sticky-mobile">
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse min-w-[700px]">
                 <thead>
                     <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">
@@ -326,6 +470,33 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        <!-- Tampilan Kartu Log Pembatalan Nota (Khusus HP < md) -->
+        <div class="md:hidden divide-y divide-gray-100">
+            @forelse($daftar_void as $v)
+                <div class="p-4 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="font-mono text-sm font-bold text-red-700">{{ $v['nomor'] }}</p>
+                            <p class="text-[11px] text-gray-500 font-mono">Nota: {{ $v['waktu_transaksi'] }}</p>
+                            <p class="text-[11px] text-red-600 font-mono">Batal: {{ $v['waktu_dibatalkan'] }}</p>
+                        </div>
+                        <span class="shrink-0 whitespace-nowrap font-mono text-sm font-bold text-gray-900 tabular-nums">
+                            {{ rupiah($v['total']) }}
+                        </span>
+                    </div>
+                    <div class="text-[11px] text-gray-600 flex flex-wrap gap-x-3 gap-y-0.5">
+                        <span>Kasir: <strong class="text-gray-800">{{ $v['kasir'] }}</strong></span>
+                        <span>Pembatal: <strong class="text-gray-800">{{ $v['pembatal'] }}</strong></span>
+                    </div>
+                    <p class="text-[11px] text-gray-600 italic bg-red-50/50 border border-red-100 rounded-lg px-3 py-2 break-words">"{{ $v['alasan'] }}"</p>
+                </div>
+            @empty
+                <p class="p-6 text-center text-xs text-gray-500">
+                    Tidak ada transaksi yang dibatalkan pada periode ini.
+                </p>
+            @endforelse
         </div>
     </div>
 </div>

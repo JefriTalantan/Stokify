@@ -90,7 +90,7 @@
                 <span class="text-xs text-slate-400 shrink-0">{{ $penyesuaian->detail->count() }} barang</span>
             </div>
 
-            <div class="overflow-x-auto table-sticky-mobile table-sticky-col2-mobile">
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="border-b border-slate-100 bg-slate-50/70 font-bold text-slate-500 uppercase tracking-wider text-[11px]">
@@ -179,6 +179,62 @@
                         @endforeach
                     </tbody>
                 </table>
+            </div>
+
+            <!-- Tampilan Kartu Rincian Penyesuaian (Khusus HP < md) -->
+            <div class="md:hidden divide-y divide-slate-100">
+                @foreach ($penyesuaian->detail as $detail)
+                    @php
+                        $jenisMap = [
+                            'rusak' => ['label' => 'Barang Rusak', 'class' => 'bg-rose-50 text-rose-700 border-rose-200'],
+                            'hilang' => ['label' => 'Barang Hilang', 'class' => 'bg-purple-50 text-purple-700 border-purple-200'],
+                            'kedaluwarsa' => ['label' => 'Kedaluwarsa', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
+                            'selisih_opname' => ['label' => 'Selisih Opname', 'class' => 'bg-blue-50 text-blue-700 border-blue-200'],
+                            'koreksi_lain' => ['label' => 'Koreksi Lain', 'class' => 'bg-slate-100 text-slate-700 border-slate-200'],
+                        ];
+                        $jenisInfo = $jenisMap[$detail->jenis] ?? ['label' => $detail->jenis, 'class' => 'bg-slate-100 text-slate-700 border-slate-200'];
+                    @endphp
+                    <div class="p-4 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <a href="{{ route('admin.barang.show', $detail->barang_id) }}" class="text-sm font-bold text-slate-900 hover:text-[#166534] break-words block">
+                                    {{ $detail->barang->nama ?? 'Barang #' . $detail->barang_id }}
+                                </a>
+                                <p class="text-[11px] text-slate-400 font-mono">
+                                    {{ $detail->barang->kode ?? '-' }} &bull; {{ $detail->barang->satuan ?? 'pcs' }}
+                                </p>
+                            </div>
+                            <span class="shrink-0 whitespace-nowrap inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $jenisInfo['class'] }}">
+                                {{ $jenisInfo['label'] }}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                            <div class="rounded-lg bg-slate-50 border border-slate-100 px-2 py-1.5">
+                                <span class="block text-[10px] text-slate-500">Ubah</span>
+                                <span class="font-black tabular-nums {{ $detail->jumlah > 0 ? 'text-emerald-600' : 'text-rose-600' }}">
+                                    {{ $detail->jumlah > 0 ? '+' . $detail->jumlah : $detail->jumlah }}
+                                </span>
+                            </div>
+                            <div class="rounded-lg bg-slate-50 border border-slate-100 px-2 py-1.5">
+                                <span class="block text-[10px] text-slate-500">Sebelum</span>
+                                <span class="font-semibold text-slate-600 tabular-nums">{{ $detail->stok_sebelum }}</span>
+                            </div>
+                            <div class="rounded-lg bg-slate-100 border border-slate-200 px-2 py-1.5">
+                                <span class="block text-[10px] text-slate-600">Sesudah</span>
+                                <span class="font-black text-slate-900 tabular-nums">{{ $detail->stok_sesudah }}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+                            <span class="text-slate-500 font-mono">Modal: {{ rupiah($detail->harga_modal) }}</span>
+                            <span class="font-bold tabular-nums {{ $detail->nilai < 0 ? 'text-rose-600' : 'text-emerald-600' }}">
+                                {{ $detail->nilai < 0 ? '-' : '+' }} {{ rupiah(abs($detail->nilai)) }}
+                            </span>
+                        </div>
+                        @if ($detail->alasan)
+                            <p class="text-[11px] text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5 break-words">{{ $detail->alasan }}</p>
+                        @endif
+                    </div>
+                @endforeach
             </div>
         </div>
 

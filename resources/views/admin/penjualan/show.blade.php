@@ -174,7 +174,7 @@
                 </div>
             </div>
 
-            <div class="overflow-x-auto table-sticky-mobile">
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">
@@ -227,6 +227,61 @@
                         </tr>
                     </tfoot>
                 </table>
+            </div>
+
+            <!-- Tampilan Kartu Rincian Barang Terjual (Khusus HP < md) -->
+            <div class="md:hidden divide-y divide-gray-100">
+                @foreach ($penjualan->detail as $d)
+                    <div class="p-4 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-gray-900 break-words">{{ $d->nama_barang }}</p>
+                                <p class="text-[11px] text-gray-400 font-mono">{{ $d->kode_barang }}</p>
+                            </div>
+                            <span class="shrink-0 whitespace-nowrap rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-bold text-gray-800">
+                                {{ $d->jumlah }} {{ $d->satuan }}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="rounded-lg bg-gray-50 border border-gray-100 px-2.5 py-1.5">
+                                <span class="block text-[10px] text-gray-500">Harga Jual</span>
+                                <span class="font-semibold text-gray-800 tabular-nums">Rp {{ number_format($d->harga_jual, 0, ',', '.') }}</span>
+                            </div>
+                            <div class="rounded-lg bg-gray-50 border border-gray-100 px-2.5 py-1.5">
+                                <span class="block text-[10px] text-gray-500">Subtotal Jual</span>
+                                <span class="font-bold text-gray-900 tabular-nums">Rp {{ number_format($d->subtotal, 0, ',', '.') }}</span>
+                            </div>
+                            <div class="rounded-lg bg-gray-50 border border-gray-100 px-2.5 py-1.5">
+                                <span class="block text-[10px] text-gray-500">Modal (HPP)</span>
+                                <span class="font-medium text-gray-600 tabular-nums">Rp {{ number_format($d->subtotal_modal, 0, ',', '.') }}</span>
+                            </div>
+                            <div class="rounded-lg bg-emerald-50/70 border border-emerald-100 px-2.5 py-1.5">
+                                <span class="block text-[10px] text-emerald-700">Laba Subtotal</span>
+                                <span class="font-bold text-[#166534] tabular-nums">Rp {{ number_format($d->subtotal - $d->subtotal_modal, 0, ',', '.') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+                <div class="p-4 bg-gray-50 border-t border-gray-200 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold text-gray-900">
+                        <span>Total Keseluruhan</span>
+                        <span class="tabular-nums">{{ $penjualan->detail->sum('jumlah') }} unit</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="rounded-lg bg-white border border-gray-200 px-2 py-1.5">
+                            <span class="block text-[10px] text-gray-500">Total Jual</span>
+                            <span class="text-[11px] font-bold text-gray-900 tabular-nums">Rp {{ number_format($penjualan->total, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="rounded-lg bg-white border border-gray-200 px-2 py-1.5">
+                            <span class="block text-[10px] text-gray-500">Total Modal</span>
+                            <span class="text-[11px] font-bold text-gray-700 tabular-nums">Rp {{ number_format($penjualan->total_modal, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="rounded-lg bg-emerald-100/70 border border-emerald-200 px-2 py-1.5">
+                            <span class="block text-[10px] text-emerald-800">Laba Kotor</span>
+                            <span class="text-[11px] font-bold text-[#166534] tabular-nums">Rp {{ number_format($penjualan->laba_kotor, 0, ',', '.') }}</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 

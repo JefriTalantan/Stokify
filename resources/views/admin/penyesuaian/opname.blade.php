@@ -130,9 +130,10 @@
             <!-- Tabel Barang Opname -->
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-6">
                 @if ($barangList->count() > 0)
-                    <div class="overflow-x-auto table-sticky-mobile table-sticky-col2-mobile">
-                        <table class="w-full text-left border-collapse text-xs">
-                            <thead>
+                    <!-- Tabel Desktop (>= md) & Kartu Satu-DOM Mobile (< md) agar input tidak ganda -->
+                    <div class="md:overflow-x-auto">
+                        <table class="block md:table w-full text-left border-collapse text-xs">
+                            <thead class="hidden md:table-header-group">
                                 <tr class="border-b border-slate-100 bg-slate-50/70 font-bold text-slate-500 uppercase tracking-wider text-[11px]">
                                     <th class="px-4 py-3.5 w-12 text-center">No</th>
                                     <th class="px-4 py-3.5">Barang</th>
@@ -142,46 +143,56 @@
                                     <th class="px-4 py-3.5">Alasan Selisih</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 font-medium">
+                            <tbody class="block md:table-row-group divide-y divide-slate-100 font-medium">
                                 @foreach ($barangList as $index => $b)
-                                    <tr class="hover:bg-slate-50/80 transition"
+                                    <tr class="grid grid-cols-2 gap-2.5 p-4 md:p-0 md:table-row hover:bg-slate-50/80 transition"
                                         :class="items[{{ $index }}].isDiff ? 'bg-amber-50/40' : ''">
-                                        <!-- No -->
-                                        <td class="px-4 py-3 text-center text-slate-400">
+                                        <!-- No (hidden inputs tetap 1 DOM) -->
+                                        <td class="hidden md:table-cell px-4 py-3 text-center text-slate-400">
                                             {{ $index + 1 }}
                                             <input type="hidden" name="items[{{ $index }}][barang_id]" value="{{ $b->id }}">
                                             <input type="hidden" name="items[{{ $index }}][stok_sistem]" value="{{ $b->stok }}">
                                         </td>
 
                                         <!-- Barang -->
-                                        <td class="px-4 py-3 min-w-[150px] md:min-w-0">
-                                            <div class="font-bold text-slate-900">{{ $b->nama }}</div>
-                                            <div class="text-[10px] text-slate-400 font-mono">
-                                                {{ $b->kode }} &bull; {{ $b->kategori->nama ?? 'Tanpa Kategori' }}
-                                                @if (! $b->is_aktif)
-                                                    <span class="text-rose-500 font-semibold">[Nonaktif]</span>
-                                                @endif
+                                        <td class="col-span-2 md:col-span-1 md:table-cell p-0 md:px-4 md:py-3">
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div class="min-w-0">
+                                                    <div class="text-sm md:text-xs font-bold text-slate-900 break-words">{{ $b->nama }}</div>
+                                                    <div class="text-[10px] text-slate-400 font-mono">
+                                                        {{ $b->kode }} &bull; {{ $b->kategori->nama ?? 'Tanpa Kategori' }}
+                                                        @if (! $b->is_aktif)
+                                                            <span class="text-rose-500 font-semibold">[Nonaktif]</span>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                                <span class="md:hidden shrink-0 whitespace-nowrap rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
+                                                    Sistem: {{ $b->stok }} {{ $b->satuan }}
+                                                </span>
                                             </div>
                                         </td>
 
                                         <!-- Stok Sistem -->
-                                        <td class="px-4 py-3 text-center font-bold text-slate-700">
+                                        <td class="hidden md:table-cell px-4 py-3 text-center font-bold text-slate-700">
                                             {{ $b->stok }} <span class="text-[10px] font-normal text-slate-400">{{ $b->satuan }}</span>
                                         </td>
 
                                         <!-- Input Stok Fisik -->
-                                        <td class="px-4 py-3 text-center">
+                                        <td class="md:table-cell p-0 md:px-4 md:py-3 md:text-center">
+                                            <label class="md:hidden block text-[10px] font-bold uppercase text-slate-500 mb-1">Stok Fisik Rak</label>
                                             <input type="number" 
+                                                   inputmode="numeric"
                                                    name="items[{{ $index }}][stok_fisik]" 
                                                    x-model="items[{{ $index }}].fisik"
                                                    @input="calculateDiff({{ $index }})"
                                                    placeholder="—"
                                                    min="0"
-                                                   class="w-24 min-h-[44px] md:min-h-0 text-center rounded-xl border border-slate-200 px-2 py-1.5 text-sm md:text-xs text-slate-900 font-bold focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
+                                                   class="w-full md:w-24 min-h-[44px] md:min-h-0 text-center rounded-xl border border-slate-200 px-2 py-1.5 text-sm md:text-xs text-slate-900 font-bold focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition" />
                                         </td>
 
                                         <!-- Selisih -->
-                                        <td class="px-4 py-3 text-center">
+                                        <td class="flex flex-col items-center justify-center md:table-cell bg-slate-50 md:bg-transparent rounded-xl md:rounded-none p-2 md:px-4 md:py-3 text-center">
+                                            <span class="md:hidden text-[10px] font-bold uppercase text-slate-400 mb-0.5">Selisih</span>
                                             <template x-if="items[{{ $index }}].fisik === '' || items[{{ $index }}].fisik === null">
                                                 <span class="text-slate-300 font-mono text-[11px]">—</span>
                                             </template>
@@ -200,13 +211,13 @@
                                         </td>
 
                                         <!-- Alasan Selisih -->
-                                        <td class="px-4 py-3">
+                                        <td class="col-span-2 md:col-span-1 md:table-cell p-0 md:px-4 md:py-3">
                                             <input type="text" 
                                                    name="items[{{ $index }}][alasan]" 
                                                    x-model="items[{{ $index }}].alasan"
                                                    :disabled="!items[{{ $index }}].isDiff"
-                                                   placeholder="Selisih stok opname"
-                                                   class="min-w-[160px] md:min-w-0 w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 px-3 py-1 text-xs text-slate-800 placeholder-slate-400 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition disabled:bg-slate-50 disabled:text-slate-400 disabled:border-slate-100" />
+                                                   placeholder="Alasan selisih stok opname"
+                                                   class="w-full min-h-[44px] md:min-h-0 rounded-xl border border-slate-200 px-3 py-1 text-xs text-slate-800 placeholder-slate-400 focus:border-[#166534] focus:ring-1 focus:ring-[#166534] transition disabled:bg-slate-50 disabled:text-slate-400 disabled:border-slate-100" />
                                         </td>
                                     </tr>
                                 @endforeach

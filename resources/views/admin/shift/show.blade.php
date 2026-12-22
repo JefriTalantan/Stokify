@@ -193,7 +193,7 @@
                 </span>
             </div>
 
-            <div class="overflow-x-auto table-sticky-mobile">
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">
@@ -260,9 +260,63 @@
                                     Belum ada nota transaksi yang dicatat pada shift ini.
                                 </td>
                             </tr>
-                        @endforelse
+                    @endforelse
                     </tbody>
                 </table>
+            </div>
+
+            <!-- Tampilan Kartu Transaksi Shift (Khusus HP < md) -->
+            <div class="md:hidden divide-y divide-gray-100">
+                @forelse ($shift->penjualan as $p)
+                    @php $isBatal = $p->status === 'dibatalkan'; @endphp
+                    <div class="p-4 space-y-2.5 {{ $isBatal ? 'opacity-80 bg-red-50/20' : '' }}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="font-mono text-sm font-bold {{ $isBatal ? 'line-through text-gray-400' : 'text-gray-900' }}">{{ $p->nomor }}</p>
+                                <p class="text-[11px] text-gray-500">{{ $p->waktu_transaksi->format('H:i') }} WIT • {{ $p->user?->name ?? '-' }}</p>
+                            </div>
+                            <div class="shrink-0">
+                                @if ($isBatal)
+                                    <span class="whitespace-nowrap inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200">
+                                        Dibatalkan
+                                    </span>
+                                @else
+                                    <span class="whitespace-nowrap inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        Selesai
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                        @if ($isBatal)
+                            <p class="text-[11px] text-red-600 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5 break-words">
+                                Dibatalkan oleh {{ $p->dibatalkanOleh?->name ?? 'Petugas' }}: "{{ $p->alasan_batal }}"
+                            </p>
+                        @endif
+                        <div class="flex items-center justify-between pt-1 border-t border-gray-100">
+                            <span class="text-xs text-gray-500">Total Nota</span>
+                            <span class="font-mono text-sm font-bold tabular-nums {{ $isBatal ? 'line-through text-gray-400' : 'text-gray-900' }}">
+                                Rp {{ number_format($p->total, 0, ',', '.') }}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <a href="{{ route('admin.penjualan.show', $p->id) }}"
+                               class="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white hover:bg-gray-50 border border-gray-300 text-xs font-semibold text-gray-700 transition">
+                                Rincian
+                            </a>
+                            @if (! $isBatal && $shift->status === 'berjalan')
+                                <button type="button"
+                                        @click="openVoidModal({{ $p->id }}, '{{ $p->nomor }}', 'Rp {{ number_format($p->total, 0, ',', '.') }}')"
+                                        class="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-semibold text-red-700 transition">
+                                    Batalkan
+                                </button>
+                            @endif
+                        </div>
+                    </div>
+                @empty
+                    <p class="p-6 text-center text-xs text-gray-500">
+                        Belum ada nota transaksi yang dicatat pada shift ini.
+                    </p>
+                @endforelse
             </div>
         </div>
 

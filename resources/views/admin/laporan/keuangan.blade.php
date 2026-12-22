@@ -147,15 +147,15 @@
 
     <!-- Tabel Rincian per Hari -->
     <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-gray-200 flex items-center justify-between">
+        <div class="p-4 sm:p-5 border-b border-gray-200 flex items-start sm:items-center justify-between gap-3">
             <div>
                 <h3 class="text-sm font-semibold text-gray-900">Rincian Penjualan per Hari</h3>
                 <p class="text-xs text-gray-500 mt-0.5">Penjualan berstatus selesai yang tercatat pada rentang periode</p>
             </div>
-            <span class="text-xs text-gray-500 font-mono">{{ count($rincian_harian) }} hari</span>
+            <span class="shrink-0 whitespace-nowrap text-xs text-gray-500 font-mono">{{ count($rincian_harian) }} hari</span>
         </div>
 
-        <div class="overflow-x-auto table-sticky-mobile">
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse min-w-[600px]">
                 <thead>
                     <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">
@@ -208,6 +208,64 @@
                 @endif
             </table>
         </div>
+
+        <!-- Tampilan Kartu Rincian Penjualan per Hari (Khusus HP < md) -->
+        <div class="md:hidden divide-y divide-gray-100">
+            @forelse($rincian_harian as $row)
+                <div class="p-4 space-y-2 {{ $row['jumlah_transaksi'] > 0 ? '' : 'opacity-65' }}">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-gray-900">{{ $row['tanggal_label'] }}</p>
+                            <p class="text-[11px] text-gray-400 font-mono">{{ $row['tanggal'] }}</p>
+                        </div>
+                        <span class="shrink-0 whitespace-nowrap text-[11px] font-mono font-semibold text-gray-700 bg-gray-100 px-2 py-0.5 rounded-full tabular-nums">
+                            {{ $row['jumlah_transaksi'] }} transaksi
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="rounded-lg bg-gray-50 border border-gray-100 px-2 py-1.5">
+                            <span class="block text-[10px] text-gray-500">Omzet</span>
+                            <span class="text-[11px] font-mono font-bold text-gray-900 tabular-nums">{{ rupiah($row['omzet']) }}</span>
+                        </div>
+                        <div class="rounded-lg bg-gray-50 border border-gray-100 px-2 py-1.5">
+                            <span class="block text-[10px] text-gray-500">HPP</span>
+                            <span class="text-[11px] font-mono text-gray-700 tabular-nums">{{ rupiah($row['hpp']) }}</span>
+                        </div>
+                        <div class="rounded-lg bg-emerald-50/70 border border-emerald-100 px-2 py-1.5">
+                            <span class="block text-[10px] text-emerald-700">Laba Kotor</span>
+                            <span class="text-[11px] font-mono font-bold text-[#166534] tabular-nums">{{ rupiah($row['laba_kotor']) }}</span>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <p class="p-6 text-center text-xs text-gray-500">
+                    Tidak ada transaksi penjualan pada periode ini.
+                </p>
+            @endforelse
+
+            @if(count($rincian_harian) > 0)
+                <div class="p-4 bg-gray-50 border-t-2 border-gray-200 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold text-gray-900">
+                        <span>TOTAL PERIODE</span>
+                        <span class="font-mono tabular-nums">{{ $total_rincian['jumlah_transaksi'] }} transaksi</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="rounded-lg bg-white border border-gray-200 px-2 py-1.5">
+                            <span class="block text-[10px] text-gray-500">Omzet</span>
+                            <span class="text-[11px] font-mono font-bold text-gray-900 tabular-nums">{{ rupiah($total_rincian['omzet']) }}</span>
+                        </div>
+                        <div class="rounded-lg bg-white border border-gray-200 px-2 py-1.5">
+                            <span class="block text-[10px] text-gray-500">HPP</span>
+                            <span class="text-[11px] font-mono font-semibold text-gray-700 tabular-nums">{{ rupiah($total_rincian['hpp']) }}</span>
+                        </div>
+                        <div class="rounded-lg bg-emerald-100/70 border border-emerald-200 px-2 py-1.5">
+                            <span class="block text-[10px] text-emerald-800">Laba Kotor</span>
+                            <span class="text-[11px] font-mono font-bold text-[#166534] tabular-nums">{{ rupiah($total_rincian['laba_kotor']) }}</span>
+                        </div>
+                    </div>
+                </div>
+            @endif
+        </div>
     </div>
 
     <!-- Rekap Kasir & Top 10 Barang -->
@@ -256,7 +314,7 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto table-sticky-mobile">
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse min-w-[450px]">
                         <thead>
                             <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">
@@ -293,6 +351,35 @@
                         </tbody>
                     </table>
                 </div>
+
+                <!-- Tampilan Kartu 10 Barang Paling Banyak Terjual (Khusus HP < md) -->
+                <div class="md:hidden divide-y divide-gray-100">
+                    @forelse($sepuluh_paling_laku as $b)
+                        <div class="p-4 space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-gray-900 break-words">{{ $b['nama'] }}</p>
+                                    <p class="text-[11px] text-gray-400 font-mono">{{ $b['kode'] }}</p>
+                                </div>
+                                <span class="shrink-0 whitespace-nowrap text-xs font-mono font-semibold text-[#166534] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full tabular-nums">
+                                    {{ $b['jumlah'] }} {{ $b['satuan'] }}
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-center">
+                                <div class="rounded-lg bg-gray-50 border border-gray-100 px-2 py-1.5">
+                                    <span class="block text-[10px] text-gray-500">Omzet</span>
+                                    <span class="text-xs font-mono font-bold text-gray-900 tabular-nums">{{ rupiah($b['omzet']) }}</span>
+                                </div>
+                                <div class="rounded-lg bg-emerald-50/70 border border-emerald-100 px-2 py-1.5">
+                                    <span class="block text-[10px] text-emerald-700">Laba Kotor</span>
+                                    <span class="text-xs font-mono font-bold text-[#166534] tabular-nums">{{ rupiah($b['laba_kotor']) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="p-6 text-center text-xs text-gray-500">Tidak ada penjualan pada periode ini.</p>
+                    @endforelse
+                </div>
             </div>
 
             <!-- 10 Laba Terbesar -->
@@ -304,7 +391,7 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto table-sticky-mobile">
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse min-w-[450px]">
                         <thead>
                             <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">
@@ -340,6 +427,35 @@
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+
+                <!-- Tampilan Kartu 10 Laba Terbesar (Khusus HP < md) -->
+                <div class="md:hidden divide-y divide-gray-100">
+                    @forelse($sepuluh_laba_terbesar as $b)
+                        <div class="p-4 space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-gray-900 break-words">{{ $b['nama'] }}</p>
+                                    <p class="text-[11px] text-gray-400 font-mono">{{ $b['kode'] }}</p>
+                                </div>
+                                <span class="shrink-0 whitespace-nowrap text-xs font-mono font-semibold text-gray-700 bg-gray-100 px-2 py-0.5 rounded-full tabular-nums">
+                                    {{ $b['jumlah'] }} {{ $b['satuan'] }}
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-center">
+                                <div class="rounded-lg bg-gray-50 border border-gray-100 px-2 py-1.5">
+                                    <span class="block text-[10px] text-gray-500">Omzet</span>
+                                    <span class="text-xs font-mono font-bold text-gray-900 tabular-nums">{{ rupiah($b['omzet']) }}</span>
+                                </div>
+                                <div class="rounded-lg bg-emerald-50/70 border border-emerald-100 px-2 py-1.5">
+                                    <span class="block text-[10px] text-emerald-700">Laba Kotor</span>
+                                    <span class="text-xs font-mono font-bold text-[#166534] tabular-nums">{{ rupiah($b['laba_kotor']) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="p-6 text-center text-xs text-gray-500">Tidak ada penjualan pada periode ini.</p>
+                    @endforelse
                 </div>
             </div>
         </div>

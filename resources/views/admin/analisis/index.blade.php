@@ -183,7 +183,7 @@
                     <h2 class="text-sm font-semibold text-gray-900">10 Barang Terlaris ({{ $periode }} Hari Terakhir)</h2>
                     <p class="text-xs text-gray-500 mt-0.5">Daftar barang dengan frekuensi pembelian tertinggi pada nota kasir selesai.</p>
                 </div>
-                <span class="text-xs font-mono text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
+                <span class="self-start sm:self-auto shrink-0 whitespace-nowrap text-xs font-mono text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
                     Total Frekuensi Terbanyak: {{ $sepuluhTerlaris->first()['frekuensi'] ?? 0 }} nota
                 </span>
             </div>
@@ -192,7 +192,7 @@
                 $maxFrekuensi = max(1, (int) ($sepuluhTerlaris->first()['frekuensi'] ?? 1));
             @endphp
 
-            <div class="overflow-x-auto table-sticky-mobile">
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse min-w-[700px]">
                     <thead>
                         <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">
@@ -254,6 +254,62 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- Tampilan Kartu 10 Barang Terlaris (Khusus HP < md) -->
+            <div class="md:hidden divide-y divide-gray-100">
+                @foreach ($sepuluhTerlaris as $b)
+                    @php
+                        $barPercent = min(100, max(5, round(($b['frekuensi'] / $maxFrekuensi) * 100)));
+                    @endphp
+                    <div class="p-4 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-gray-900 break-words">{{ $b['nama'] }}</p>
+                                <p class="text-[11px] text-gray-400 font-mono mt-0.5">{{ $b['kode'] }} • {{ $b['kategori_nama'] }}</p>
+                            </div>
+                            <div class="shrink-0">
+                                @if ($b['kelas'] === 'fast')
+                                    <span class="whitespace-nowrap inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        Fast Moving
+                                    </span>
+                                @elseif ($b['kelas'] === 'normal')
+                                    <span class="whitespace-nowrap inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                        Normal
+                                    </span>
+                                @else
+                                    <span class="whitespace-nowrap inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                                        Slow Moving
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5">
+                            <div class="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden">
+                                <div class="bg-[#166534] h-2 rounded-full" style="width: {{ $barPercent }}%"></div>
+                            </div>
+                            <span class="text-[11px] font-mono font-semibold text-gray-700 whitespace-nowrap tabular-nums">
+                                {{ $b['frekuensi'] }} nota
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                            <div class="rounded-lg bg-gray-50 border border-gray-100 px-2 py-1.5">
+                                <span class="block text-[10px] text-gray-500">Terjual</span>
+                                <span class="text-xs font-mono font-semibold text-gray-800 tabular-nums">{{ $b['terjual_netto'] }} {{ $b['satuan'] }}</span>
+                            </div>
+                            <div class="rounded-lg bg-gray-50 border border-gray-100 px-2 py-1.5">
+                                <span class="block text-[10px] text-gray-500">Omzet</span>
+                                <span class="text-[11px] font-mono font-bold text-gray-900 tabular-nums">{{ rupiah($b['omzet']) }}</span>
+                            </div>
+                            <div class="rounded-lg bg-emerald-50/70 border border-emerald-100 px-2 py-1.5">
+                                <span class="block text-[10px] text-emerald-700">Laba Kotor</span>
+                                <span class="text-[11px] font-mono font-bold text-[#166534] tabular-nums">{{ rupiah($b['laba_kotor']) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
         </div>
 
         <!-- 2 KOLOM: BARANG KURANG LAKU & MARGIN TIPIS -->
@@ -262,17 +318,17 @@
             <!-- DAFTAR BARANG KURANG LAKU (SLOW MOVING & TIDAK LAKU) -->
             <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col justify-between">
                 <div>
-                    <div class="p-4 sm:p-5 border-b border-gray-200 flex items-center justify-between">
-                        <div>
+                    <div class="p-4 sm:p-5 border-b border-gray-200 flex items-start sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
                             <h3 class="text-sm font-semibold text-gray-900">Barang Kurang Laku (Perlu Evaluasi)</h3>
                             <p class="text-xs text-gray-500 mt-0.5">Klasifikasi Slow Moving dan Tidak Laku dengan modal tertahan tinggi.</p>
                         </div>
-                        <span class="text-xs font-mono text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200 font-semibold">
+                        <span class="shrink-0 whitespace-nowrap text-xs font-mono text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200 font-semibold">
                             {{ $barangKurangLaku->count() }} barang
                         </span>
                     </div>
 
-                    <div class="overflow-x-auto table-sticky-mobile">
+                    <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left text-xs border-collapse min-w-[450px]">
                             <thead>
                                 <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">
@@ -315,23 +371,58 @@
                             </tbody>
                         </table>
                     </div>
+
+                    <!-- Tampilan Kartu Barang Kurang Laku (Khusus HP < md) -->
+                    <div class="md:hidden divide-y divide-gray-100">
+                        @forelse ($barangKurangLaku->take(10) as $b)
+                            <div class="p-4 space-y-2.5">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-bold text-gray-900 break-words">{{ $b['nama'] }}</p>
+                                        <p class="text-[11px] text-gray-400 font-mono">{{ $b['kode'] }}</p>
+                                    </div>
+                                    <span class="shrink-0 whitespace-nowrap text-[10px] font-semibold text-red-700 bg-red-50 px-2 py-0.5 rounded border border-red-200">
+                                        Tahan Restok
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 text-center">
+                                    <div class="rounded-lg bg-gray-50 border border-gray-100 px-2 py-1.5">
+                                        <span class="block text-[10px] text-gray-500">Sisa Stok</span>
+                                        <span class="text-xs font-mono font-semibold text-gray-900 tabular-nums">{{ $b['stok'] }} {{ $b['satuan'] }}</span>
+                                    </div>
+                                    <div class="rounded-lg bg-gray-50 border border-gray-100 px-2 py-1.5">
+                                        <span class="block text-[10px] text-gray-500">Cakupan</span>
+                                        <span class="text-xs font-mono font-semibold text-gray-700 tabular-nums">{{ $b['cakupan_hari'] !== null ? $b['cakupan_hari'] . ' hr' : '-' }}</span>
+                                    </div>
+                                    <div class="rounded-lg bg-amber-50/70 border border-amber-100 px-2 py-1.5">
+                                        <span class="block text-[10px] text-amber-800">Tertahan</span>
+                                        <span class="text-[11px] font-mono font-bold text-gray-900 tabular-nums">{{ rupiah($b['modal_tertahan']) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        @empty
+                            <p class="p-6 text-center text-xs text-gray-500 leading-relaxed">
+                                Bagus! Tidak ada barang lambat atau tidak laku yang menahan modal persediaan.
+                            </p>
+                        @endforelse
+                    </div>
                 </div>
             </div>
 
             <!-- DAFTAR BARANG MARGIN TIPIS -->
             <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col justify-between">
                 <div>
-                    <div class="p-4 sm:p-5 border-b border-gray-200 flex items-center justify-between">
-                        <div>
+                    <div class="p-4 sm:p-5 border-b border-gray-200 flex items-start sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
                             <h3 class="text-sm font-semibold text-gray-900">Barang Margin Tipis (&lt; {{ $kios->margin_tipis_persen ?? 10 }}%)</h3>
                             <p class="text-xs text-gray-500 mt-0.5">Barang berputar namun persentase margin keuntungan terhadap harga jual sangat rendah.</p>
                         </div>
-                        <span class="text-xs font-mono text-red-700 bg-red-50 px-2.5 py-0.5 rounded-full border border-red-200 font-semibold">
+                        <span class="shrink-0 whitespace-nowrap text-xs font-mono text-red-700 bg-red-50 px-2.5 py-0.5 rounded-full border border-red-200 font-semibold">
                             {{ $barangMarginTipis->count() }} barang
                         </span>
                     </div>
 
-                    <div class="overflow-x-auto table-sticky-mobile">
+                    <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left text-xs border-collapse min-w-[450px]">
                             <thead>
                                 <tr class="border-b border-gray-200 bg-gray-50 text-gray-600 font-semibold">
@@ -371,6 +462,37 @@
                                 @endforelse
                             </tbody>
                         </table>
+                    </div>
+
+                    <!-- Tampilan Kartu Barang Margin Tipis (Khusus HP < md) -->
+                    <div class="md:hidden divide-y divide-gray-100">
+                        @forelse ($barangMarginTipis->take(10) as $b)
+                            <div class="p-4 space-y-2.5">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-bold text-gray-900 break-words">{{ $b['nama'] }}</p>
+                                        <p class="text-[11px] text-gray-400 font-mono">{{ $b['kode'] }} • {{ $b['frekuensi'] }} nota</p>
+                                    </div>
+                                    <span class="shrink-0 whitespace-nowrap text-xs font-mono font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded-full border border-red-200 tabular-nums">
+                                        {{ $b['margin_persen'] !== null ? $b['margin_persen'] . '%' : '-' }}
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 text-center">
+                                    <div class="rounded-lg bg-gray-50 border border-gray-100 px-2 py-1.5">
+                                        <span class="block text-[10px] text-gray-500">Harga Modal</span>
+                                        <span class="text-xs font-mono font-semibold text-gray-700 tabular-nums">{{ rupiah($b['harga_modal']) }}</span>
+                                    </div>
+                                    <div class="rounded-lg bg-gray-50 border border-gray-100 px-2 py-1.5">
+                                        <span class="block text-[10px] text-gray-500">Harga Jual</span>
+                                        <span class="text-xs font-mono font-bold text-gray-900 tabular-nums">{{ rupiah($b['harga_jual']) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        @empty
+                            <p class="p-6 text-center text-xs text-gray-500 leading-relaxed">
+                                Tidak ada barang dengan margin di bawah {{ $kios->margin_tipis_persen ?? 10 }}%. Seluruh margin barang berada pada tingkat wajar.
+                            </p>
+                        @endforelse
                     </div>
                 </div>
             </div>
