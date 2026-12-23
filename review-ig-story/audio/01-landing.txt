@@ -1,0 +1,15 @@
+Pernah nggak sih ribet ngatur stok barang di toko kalau masih dicatat di buku.
+
+Kadang kita lupa sisa stok tinggal berapa, pas pembeli nyari barangnya sudah habis.
+
+Nah, kali ini aku mau bahas aplikasi kasir dan stok bernama Stokify.
+
+Bisa langsung dibuka lewat browser di stokify app titik com.
+
+Cocok buat warung, toko kelontong, minimarket, sampai usaha yang punya banyak kasir.
+
+Ada ruang data terpisah untuk tiap usaha, jadi nggak bakal tercampur.
+
+Di bagian harga juga ada uji coba gratis tujuh hari di awal.
+
+Oke, langsung kita masuk dan lihat isinya.

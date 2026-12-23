@@ -1,0 +1,9 @@
+Kalau mau tambah atau koreksi stok, kita bisa pakai menu Penyesuaian Stok.
+
+Kita pilih barang yang tadi, lalu ubah jenisnya ke koreksi lainnya.
+
+Arahnya kita pilih tambah, masukkan jumlah lima botol, lalu tulis alasannya.
+
+Begitu disimpan, stok langsung tercatat rapi dengan nomor dokumen sendiri.
+
+Dokumennya permanen, jadi nggak bisa sembarangan diubah atau dihapus.

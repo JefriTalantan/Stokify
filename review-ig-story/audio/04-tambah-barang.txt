@@ -1,0 +1,11 @@
+Sekarang kita tambah barang baru di menu Data Barang.
+
+Ada tombol scan kamera buat baca barcode, cuma perangkat ini tidak ada kamera.
+
+Jadi kita pilih kategori minuman, kodenya langsung terisi otomatis.
+
+Kita isi nama Air Mineral enam ratus mililiter, harga modal, dan harga jual.
+
+Stok awalnya dua puluh botol, batas minimum lima.
+
+Simpan, langsung muncul di daftar.

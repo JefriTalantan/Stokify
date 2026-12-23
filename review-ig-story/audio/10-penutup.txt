@@ -1,0 +1,11 @@
+Sekarang kita balik lagi ke Dashboard.
+
+Tuh kelihatan, omzet hari ini langsung naik jadi tiga ribu lima ratus, dengan satu transaksi dan laba seribu rupiah.
+
+Di daftar barang, stok Air Mineral juga otomatis berkurang jadi dua puluh empat botol.
+
+Selain itu ada halaman analisis performa dan rekomendasi restok, tampilannya rapi di HP.
+
+Nah, kalau mau coba sendiri, buka aja stokify app titik com.
+
+Ada uji coba gratis tujuh hari, lalu pilihannya mulai dari paket satu bulan, enam bulan, sampai satu tahun.

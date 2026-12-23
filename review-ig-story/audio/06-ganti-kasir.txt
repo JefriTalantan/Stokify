@@ -1,0 +1,5 @@
+Seharusnya di sini kita pindah ke akun kasir.
+
+Tapi di kios demo ini, akun kasirnya memang belum ada.
+
+Untungnya akun admin juga bisa langsung membuka layar Kasir pos lewat menu samping.

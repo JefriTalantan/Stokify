@@ -1,0 +1,5 @@
+Ini menu Pengaturan Kios, bagian pembayaran kris.
+
+Di akun demo ini krisnya memang belum diatur.
+
+Tapi jelas tertulis, cuma admin yang boleh mengubahnya, dan tiap perubahan tercatat.

@@ -1,0 +1,3 @@
+Kalau kita pindah ke pilihan kris, sistemnya langsung jujur mengingatkan.
+
+Karena kris kios demo belum diatur, tombol konfirmasi pembayaran ikut terkunci otomatis.

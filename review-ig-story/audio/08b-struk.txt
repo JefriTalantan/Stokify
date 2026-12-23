@@ -1,0 +1,5 @@
+Ini tampilan struknya, sudah rapi buat printer thermal.
+
+Kita bisa pilih ukuran kertas lima puluh delapan milimeter, atau delapan puluh milimeter.
+
+Tinggal cetak buat dikasih ke pembeli.

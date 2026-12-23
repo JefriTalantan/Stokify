@@ -1,0 +1,11 @@
+Kita masuk dulu pakai akun admin demo.
+
+Begitu login, kita langsung lihat Dashboard yang rapi dan enak dibaca di HP.
+
+Di sini ada omzet hari ini, jumlah transaksi, dan laba kotor.
+
+Di bawahnya ada grafik penjualan tujuh hari terakhir.
+
+Nah, di pojok kanan atas ada ikon lonceng notifikasi.
+
+Kalau stok barang mulai menipis, peringatannya langsung muncul di sana.
